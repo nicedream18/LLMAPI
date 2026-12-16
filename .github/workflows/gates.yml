@@ -1,0 +1,74 @@
+name: Pull request checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: Baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check_baseline.py
+      - run: python3 -m unittest discover -s scripts -p 'test_baseline.py'
+      - run: cargo metadata --locked --manifest-path src-tauri/Cargo.toml --format-version 1 --no-deps > /dev/null
+
+  frontend:
+    name: Desktop and Web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g pnpm@11.17.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter llmapi-web build
+
+  rust:
+    name: Rust regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: src-tauri
+    env:
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all -- --check
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+      - uses: actions/cache@v4
+        with:
+          path: src-tauri/target
+          key: rust-test-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/Cargo.lock', 'src-tauri/Cargo.toml') }}
+      - name: Check routing, quota and stream boundaries
+        shell: bash
+        run: |
+          cargo test --locked --lib -- core:: stream_failover \
+            security_quota_exceeded_zero_upstream stream_commit_barrier_zero_second_upstream_calls \
+            routing_g1_timeout_then_g2_success | tee "$RUNNER_TEMP/tests.log"
+          for test in invalid_first_frame_allows_swap_without_commit commit_barrier_blocks_swap_after_commit \
+            stream_failover_commit_barrier security_quota_exceeded_zero_upstream \
+            stream_commit_barrier_zero_second_upstream_calls routing_g1_timeout_then_g2_success; do
+            grep -F "::$test ... ok" "$RUNNER_TEMP/tests.log"
+          done
