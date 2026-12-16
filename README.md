@@ -24,6 +24,14 @@
 
 </div>
 
+### Git 变更与质量门禁
+
+[![主分支检查](https://github.com/nicedream18/LLMAPI/actions/workflows/gates.yml/badge.svg?branch=main)](https://github.com/nicedream18/LLMAPI/actions/workflows/gates.yml)
+
+[需求 #1](https://github.com/nicedream18/LLMAPI/issues/1) → [PR #2 与提交记录](https://github.com/nicedream18/LLMAPI/pull/2/commits) → [自动检查](https://github.com/nicedream18/LLMAPI/pull/2/checks) → [主分支规则](https://github.com/nicedream18/LLMAPI/rules/29688192)
+
+主分支要求通过 PR 合并。版本和迁移基线、双前端构建、Rust 定向回归三项均须通过。详见[协作流程、复查命令与回退方法](CONTRIBUTING.md)。
+
 > 🎁 **免费渠道开箱即用**：启动即内置 **OpenCode 免费车道** 与 **Kilo 免费池** 两条免 Key 渠道，零配置直接调用；另提供 **11 个免费层渠道预设**——国际（Groq / Cerebras / Mistral / NVIDIA NIM / OpenRouter / GitHub Models / Hugging Face / SambaNova / Cohere）与国内（ModelScope 魔搭 / SiliconFlow 硅基流动）——注册领取 API Key 即用，Google Gemini 与智谱 GLM 也提供免费层。详见 [免费渠道](#-免费渠道开箱即用)。
 
 ---
