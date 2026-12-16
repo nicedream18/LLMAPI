@@ -1,0 +1,87 @@
+# Dependencies
+node_modules/
+src-tauri/target/
+
+# Build outputs
+dist/
+src-tauri/target/release/bundle/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 本地 agent / 工具目录
+.codewhale/
+.omx/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+src-tauri/logs/
+
+# Database (local runtime data)
+*.db
+*.db-journal
+
+# Tauri generated
+src-tauri/gen/
+
+# Lock files (keep pnpm-lock.yaml and Cargo.lock)
+!pnpm-lock.yaml
+!Cargo.lock
+
+# Documentation artifacts
+xapi_build_complete_*.md
+xapi_usage_guide_*.md
+/.walicode/memory/core_memory.json
+/.walicode/output.json
+dist/
+
+# CodeGraph index
+.codegraph/
+
+# pdfium 动态库（构建期由 scripts/fetch-pdfium.sh 下载，不入库）
+src-tauri/resources/pdfium/*.dll
+src-tauri/resources/pdfium/*.dylib
+src-tauri/resources/pdfium/*.so
+
+# 测试产物（Playwright 等）
+test-results/
+playwright-report/
+# OpenSpec 本地变更规划，不随代码提交
+/openspec/
+/.workbuddy/memory/2026-09-09.md
+/.workbuddy/memory/2026-09-10.md
+/.workbuddy/memory/2026-09-13.md
+/.workbuddy/memory/2026-09-16.md
+/.workbuddy/
+
+# 本地一次性工具项目（argon2_gen 密码哈希生成，根目录，与仓库无关）
+/Cargo.toml
+/Cargo.lock
+/src/main.rs
+/target/
+
+# Playwright CLI 本地测试产物
+/.playwright-cli/
+/login.yaml
+
+# 本地截图（未在文档中引用）
+/logs-chips-*.png
+
+# 本地构建/使用笔记
+/waliapi_build_complete_*.md
+/waliapi_usage_guide_*.md
+
+# Local coursework and build evidence
+/course/
