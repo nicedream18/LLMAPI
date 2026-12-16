@@ -6,7 +6,7 @@
 
 Antigravity にログインする場合は起動前に `LLMAPI_ANTIGRAVITY_CLIENT_ID` を設定し、必要に応じて `LLMAPI_ANTIGRAVITY_CLIENT_SECRET` も設定してください。
 
-[xiaofuge のプロジェクト](https://api.github.com/repositories/1304471702) v0.4.5 に基づき、MIT ライセンスで公開しています。
+xiaofuge のプロジェクトに基づき、MIT ライセンスで公開しています。
 
 ### ローカル完結型 LLM API ゲートウェイ · マルチプロトコル · ナレッジベース RAG · MCP ツール
 
