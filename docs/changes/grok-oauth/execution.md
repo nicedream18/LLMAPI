@@ -2,7 +2,7 @@
 
 状态：IMPLEMENTED（FIX_REVIEW）
 
-执行仓库：`WaLiAPI`
+执行仓库：`LLMAPI`
 分支：`feat/grok-oauth`
 HEAD：`0b24811`（`docs: plan Grok OAuth provider`，父提交为 packet 基线 `540dfb8`）
 未执行 commit / push / rebase / checkout / reset / clean。
@@ -56,7 +56,7 @@ HEAD：`0b24811`（`docs: plan Grok OAuth provider`，父提交为 packet 基线
 
 packet 写「12 个」；工作区实测 **13** 个预先存在的无关 Rust 修改。SHA-256 在执行前后一致，未暂存、未改写：
 
-- `src-tauri/src/bin/waliapi-web.rs`
+- `src-tauri/src/bin/llmapi-web.rs`
 - `src-tauri/src/commands/app_config.rs`
 - `src-tauri/src/db/repository.rs`
 - `src-tauri/src/lib.rs`
@@ -72,7 +72,7 @@ packet 写「12 个」；工作区实测 **13** 个预先存在的无关 Rust �
 
 ## 验证命令与结果
 
-均在 `WaLiAPI` 下执行。Rust 测试 cwd 为 `src-tauri/`。
+均在 `LLMAPI` 下执行。Rust 测试 cwd 为 `src-tauri/`。
 
 | 命令 | 首次实现 | FIX_REVIEW |
 | --- | --- | --- |
@@ -98,4 +98,4 @@ FIX_REVIEW 额外 mock 覆盖：replacement 身份匹配/不匹配、Grok 未知
 
 - 真实 xAI OIDC / device 授权页 / cli-chat-proxy 生产 HTTP（packet 禁止访问生产 OAuth/API）
 - 桌面端真实浏览器打开与 headless Web 面板的端到端人工登录
-- `pnpm --filter waliapi-web build`（packet 未要求；Web 面板通过 `@app` 复用已 `tsc` 的 `src/`）
+- `pnpm --filter llmapi-web build`（packet 未要求；Web 面板通过 `@app` 复用已 `tsc` 的 `src/`）

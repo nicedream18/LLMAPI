@@ -9,7 +9,7 @@ import { Activity, Radio, Key, RefreshCw, Boxes, Gauge, ArrowRight, Power } from
 /**
  * 网关路由动态图（可观测性 P4）——嵌入仪表盘的卡片。
  *
- * 三栏布局：左侧调用方（API Key），中间 WaLiAPI 网关，右侧上游渠道。
+ * 三栏布局：左侧调用方（API Key），中间 LLMAPI 网关，右侧上游渠道。
  * 连线为铺底 SVG 贝塞尔曲线，实时请求粒子沿 Key → 网关 → 渠道路径飞行
  * （数据面事件经 EventSink 桥推到前端）。右侧渠道节点附模型映射摘要与
  * 近 24h 流量（请求数 / 平均首字耗时），状态着色区分健康/探测失败。
@@ -446,7 +446,7 @@ function HubColumn({ enabledCount, keyCount }: { enabledCount: number; keyCount:
             <span className="relative inline-flex h-3 w-3 rounded-full bg-blue-500 ring-2 ring-white" />
           </span>
         </div>
-        <div className="text-sm font-semibold tracking-tight text-slate-900">LLMAPi</div>
+        <div className="text-sm font-semibold tracking-tight text-slate-900">LLMAPI</div>
         <div className="text-[10px] leading-4 text-slate-400">网关 · 路由/协议/审计</div>
         <div className="mt-1 flex gap-1.5 text-[10px] font-medium text-slate-600">
           <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 shadow-sm">{keyCount} 密钥</span>

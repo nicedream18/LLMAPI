@@ -6,12 +6,12 @@
 
 ## 目标
 
-让 Antigravity/Gemini 的 OAuth 登录入口与 Codex、Kimi 一致：用户点击登录即可启动授权，不要求在启动 WaLiAPI 前手动设置 `WALIAPI_ANTIGRAVITY_CLIENT_ID` 或 `WALIAPI_ANTIGRAVITY_CLIENT_SECRET`。
+让 Antigravity/Gemini 的 OAuth 登录入口与 Codex、Kimi 一致：用户点击登录即可启动授权，不要求在启动 LLMAPI 前手动设置 `LLMAPI_ANTIGRAVITY_CLIENT_ID` 或 `LLMAPI_ANTIGRAVITY_CLIENT_SECRET`。
 
 ## 当前行为与证据
 
 - `GeminiLogin::new()` 从两个环境变量读取 client material；缺失时在浏览器尚未打开前返回 `OAuthConfigurationMissing`。
-- `commands/auth.rs` 将该错误直接展示为“请在启动 WaLiAPI 前设置环境变量”。
+- `commands/auth.rs` 将该错误直接展示为“请在启动 LLMAPI 前设置环境变量”。
 - Codex 使用 provider 内置公开 client id；Kimi 使用 provider 内置 device-flow client id，二者都不要求启动前配置 OAuth 环境变量。
 - 本分支从运行环境读取 OAuth 客户端配置。
 
@@ -33,7 +33,7 @@
 
 ## 验收标准
 
-- 未设置任何 `WALIAPI_ANTIGRAVITY_*` 变量时，点击 Antigravity 登录不会在启动阶段报 OAuth configuration 错误，并会调用浏览器 opener。
+- 未设置任何 `LLMAPI_ANTIGRAVITY_*` 变量时，点击 Antigravity 登录不会在启动阶段报 OAuth configuration 错误，并会调用浏览器 opener。
 - token exchange/refresh 的默认表单包含内置 client id，不包含空的 client secret。
 - 自定义环境变量覆盖仍可用，且 secret 仅在确实配置时提交。
 - Codex/Kimi 行为不变。

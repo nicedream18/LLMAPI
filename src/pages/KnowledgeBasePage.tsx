@@ -325,10 +325,10 @@ function McpSection() {
   };
 
   // ── 在线调用示例（左示例 / 右真实调用）──
-  const [mcpAuth, setMcpAuth] = useState(() => localStorage.getItem("waliapi-mcp-auth") ?? "");
+  const [mcpAuth, setMcpAuth] = useState(() => localStorage.getItem("llmapi-mcp-auth") ?? "");
   // 密钥下拉选择：值为 API Key id 或 "manual"（手动输入 MCP Token 等）
   const [mcpApiKeys, setMcpApiKeys] = useState<ApiKey[]>([]);
-  const [authChoice, setAuthChoice] = useState<string>(() => localStorage.getItem("waliapi-mcp-auth-choice") ?? "manual");
+  const [authChoice, setAuthChoice] = useState<string>(() => localStorage.getItem("llmapi-mcp-auth-choice") ?? "manual");
   const [authLoading, setAuthLoading] = useState(false);
   useEffect(() => {
     apiKeyApi.getAll().then((keys) => {
@@ -344,7 +344,7 @@ function McpSection() {
       .then((full) => {
         if (cancelled) return;
         setMcpAuth(full);
-        localStorage.setItem("waliapi-mcp-auth", full);
+        localStorage.setItem("llmapi-mcp-auth", full);
       })
       .catch(() => {})
       .finally(() => { if (!cancelled) setAuthLoading(false); });
@@ -360,14 +360,14 @@ function McpSection() {
   ];
   const handleAuthChoice = (v: string) => {
     setAuthChoice(v);
-    localStorage.setItem("waliapi-mcp-auth-choice", v);
+    localStorage.setItem("llmapi-mcp-auth-choice", v);
   };
   const [calling, setCalling] = useState(false);
   // 最近一次响应（无需调用记录，只保留最后一次）
   const [lastResp, setLastResp] = useState<{ ok: boolean; status: number | "err"; ms: number; time: string; response: string } | null>(null);
 
   const curlExample = `curl -X POST ${mcpEndpoint} \\
-  -H "Authorization: Bearer $WALIAPI_API_KEY" \\
+  -H "Authorization: Bearer $LLMAPI_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "jsonrpc": "2.0",
@@ -517,7 +517,7 @@ function McpSection() {
             </div>
           </div>
           <div className="rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs text-amber-700">
-            RAG 查询使用在“密钥”页授权的 API Key，通过 HTTP POST /mcp 接入。管理工具、Wiki 和旧版 SSE 使用 WALIAPI_MCP_TOKEN；MCP 开关不代表已经授权。
+            RAG 查询使用在“密钥”页授权的 API Key，通过 HTTP POST /mcp 接入。管理工具、Wiki 和旧版 SSE 使用 LLMAPI_MCP_TOKEN；MCP 开关不代表已经授权。
           </div>
         </div>
       </div>
@@ -582,7 +582,7 @@ function McpSection() {
                   value={mcpAuth}
                   onChange={(e) => {
                     setMcpAuth(e.target.value);
-                    localStorage.setItem("waliapi-mcp-auth", e.target.value);
+                    localStorage.setItem("llmapi-mcp-auth", e.target.value);
                   }}
                 />
               </div>
@@ -691,31 +691,29 @@ function SkillsSection() {
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <h3 className="text-base font-semibold text-slate-900">WaLiAPI Skills</h3>
+              <h3 className="text-base font-semibold text-slate-900">LLMAPI Skills</h3>
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-600 border border-emerald-100">v2.0.0</span>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              即装即用的 Agent Skill 技能包，通过 MCP 协议连接 WaLiAPI 本地知识服务。安装后 AI Agent 可直接执行 RAG 语义搜索、RAG 问答、文档管理、Wiki 搜索与问答、知识图谱等操作，无需手写提示词。
+              即装即用的 Agent Skill 技能包，通过 MCP 协议连接 LLMAPI 本地知识服务。安装后 AI Agent 可直接执行 RAG 语义搜索、RAG 问答、文档管理、Wiki 搜索与问答、知识图谱等操作，无需手写提示词。
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <a
-                href="https://github.com/fuzhengwei/waliapi-skills"
+                href="https://api.github.com/repositories/1316634890/zipball"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-4 py-2 text-xs font-medium text-white transition-all hover:bg-slate-700"
               >
                 <Code size={13} />
-                GitHub 仓库
+                下载上游技能包
                 <ExternalLink size={11} className="text-slate-300" />
               </a>
               <a
-                href="https://github.com/fuzhengwei/waliapi-skills#readme"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#llmapi-skills-install"
                 className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 transition-all hover:border-slate-300 hover:bg-slate-50"
               >
                 <FileText size={13} />
-                使用文档
+                安装步骤
                 <ExternalLink size={11} className="text-slate-400" />
               </a>
             </div>
@@ -729,15 +727,14 @@ function SkillsSection() {
         <div className="surface data-card rounded-2xl">
           <div className="mb-4 flex items-center gap-2">
             <Rocket size={18} className="text-slate-700" />
-            <h3 className="text-sm font-semibold text-slate-900">安装步骤</h3>
+            <h3 id="llmapi-skills-install" className="text-sm font-semibold text-slate-900">安装步骤</h3>
           </div>
           <div className="space-y-3">
             <div className="flex items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 px-4 py-4">
               <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold text-white">1</span>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-slate-700">下载技能包</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">从 GitHub 仓库克隆技能包到本地。克隆完成后，技能包会自动安装到 <code className="rounded bg-slate-200 px-1 py-0.5 text-[10px] font-mono text-slate-700">waliapi-skills</code> 目录。</p>
-                <pre className="mt-2 overflow-x-auto rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-mono text-slate-800">git clone https://github.com/fuzhengwei/waliapi-skills.git</pre>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">下载并解压上游技能包，按照其中的 README 将技能目录放入所用客户端的技能目录。请根据当前版本配置 MCP 地址和访问凭据。</p>
                 <p className="mt-2 text-[11px] leading-relaxed text-slate-500">安装完成后，在 Agent 客户端（如 WaLiCode、Codex、Claude Code）中即可直接使用以下能力：</p>
                 <div className="mt-1.5 space-y-1">
                   <p className="text-[11px] text-slate-600">🔍 <span className="font-medium text-slate-700">RAG 语义搜索</span> — 向量+关键词混合检索，支持 hybrid/vector/keyword 三种模式</p>
@@ -779,7 +776,7 @@ function SkillsSection() {
                 <MessageCircle size={14} className="text-emerald-500" />
                 <p className="text-xs font-semibold text-slate-800">RAG 问答</p>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">「问一下 RAG，WaLiAPI 支持哪些协议？」</p>
+              <p className="mt-1 text-[11px] text-slate-500">「问一下 RAG，LLMAPI 支持哪些协议？」</p>
               <p className="mt-0.5 text-[11px] text-slate-400">调用 ask_knowledge_base，检索 + LLM 生成回答 + 来源引用</p>
             </div>
             <div className="rounded-lg border border-slate-100 bg-gradient-to-br from-white to-slate-50 px-3 py-2.5">
@@ -887,7 +884,7 @@ function SkillsSection() {
           </div>
           <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
             <p className="text-[11px] font-medium text-slate-400">验证 RAG 问答</p>
-            <code className="text-xs text-slate-700">问一下 RAG，WaLiAPI 支持哪些协议？</code>
+            <code className="text-xs text-slate-700">问一下 RAG，LLMAPI 支持哪些协议？</code>
           </div>
         </div>
       </div>
@@ -3461,12 +3458,12 @@ function McpTab({ kb }: { kb: KnowledgeBase }) {
           <h3 className="text-sm font-semibold text-slate-900">调用示例</h3>
         </div>
 
-        <p className="mb-3 text-xs text-slate-500">将已授权的 API Key 设置为环境变量 WALIAPI_API_KEY，再执行以下命令。</p>
+        <p className="mb-3 text-xs text-slate-500">将已授权的 API Key 设置为环境变量 LLMAPI_API_KEY，再执行以下命令。</p>
         <div className="space-y-3">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">1. 列出可用 RAG</label>
             <pre className="overflow-x-auto rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px]"><code className="text-slate-800">{`curl -X POST ${mcpEndpoint} \\
-  -H "Authorization: Bearer $WALIAPI_API_KEY" \\
+  -H "Authorization: Bearer $LLMAPI_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "jsonrpc": "2.0",
@@ -3482,7 +3479,7 @@ function McpTab({ kb }: { kb: KnowledgeBase }) {
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">2. 语义检索</label>
             <pre className="overflow-x-auto rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px]"><code className="text-slate-800">{`curl -X POST ${mcpEndpoint} \\
-  -H "Authorization: Bearer $WALIAPI_API_KEY" \\
+  -H "Authorization: Bearer $LLMAPI_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "jsonrpc": "2.0",
@@ -3502,7 +3499,7 @@ function McpTab({ kb }: { kb: KnowledgeBase }) {
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">3. RAG 问答</label>
             <pre className="overflow-x-auto rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px]"><code className="text-slate-800">{`curl -X POST ${mcpEndpoint} \\
-  -H "Authorization: Bearer $WALIAPI_API_KEY" \\
+  -H "Authorization: Bearer $LLMAPI_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "jsonrpc": "2.0",
@@ -3521,7 +3518,7 @@ function McpTab({ kb }: { kb: KnowledgeBase }) {
         </div>
 
         <div className="mt-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-500">
-          API Key 使用无会话 HTTP POST /mcp，仅开放上方查询工具。旧版 SSE 和管理工具仍使用 WALIAPI_MCP_TOKEN。
+          API Key 使用无会话 HTTP POST /mcp，仅开放上方查询工具。旧版 SSE 和管理工具仍使用 LLMAPI_MCP_TOKEN。
         </div>
       </div>
     </div>
@@ -4163,7 +4160,7 @@ function WikiExportDialog({ projects, onClose }: { projects: WikiProject[]; onCl
               <input
                 value={targetDir}
                 onChange={e => setTargetDir(e.target.value)}
-                placeholder={isTauriRuntime() ? "例如 D:\\Backups\\wiki 或 /home/user/backups" : "例如 /data/waliapi/backups"}
+                placeholder={isTauriRuntime() ? "例如 D:\\Backups\\wiki 或 /home/user/backups" : "例如 /data/llmapi/backups"}
                 className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
               />
               {isTauriRuntime() && (

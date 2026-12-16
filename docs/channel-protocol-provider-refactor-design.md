@@ -3,7 +3,7 @@
 状态：设计评审稿
 
 日期：2026-08-04
-范围：渠道管理页、新建/编辑渠道、渠道持久化与 WaLiAPI 上游路由；不改变下游已公开的 `/v1/*` 网关地址。
+范围：渠道管理页、新建/编辑渠道、渠道持久化与 LLMAPI 上游路由；不改变下游已公开的 `/v1/*` 网关地址。
 
 ## 1. 目标与结论
 
@@ -104,7 +104,7 @@ DeepSeek         [OpenAI]   [DeepSeek]
 
 每一个协议的选择器顶部均有默认选中的“自定义配置”卡片，不归入国际/国内/本地分组；上表只列厂商预设。选择器视觉布局参考原型：先显示自定义整行卡片，再显示地域标题及两列厂商卡片。
 
-Ollama 已有 OpenAI 与 Anthropic 兼容层，因此在相应协议的供应商下拉中显示“Ollama（本地）”；在 Ollama Tab 中则显示其原生协议。三项是同一上游的三种接入格式，用户按需要创建对应渠道。本期**不新增或对外公开 WaLiAPI 的 `/api/chat` 等 Ollama 服务端点**；Ollama 仅是上游供应商。
+Ollama 已有 OpenAI 与 Anthropic 兼容层，因此在相应协议的供应商下拉中显示“Ollama（本地）”；在 Ollama Tab 中则显示其原生协议。三项是同一上游的三种接入格式，用户按需要创建对应渠道。本期**不新增或对外公开 LLMAPI 的 `/api/chat` 等 Ollama 服务端点**；Ollama 仅是上游供应商。
 
 ### 4.2 内置预设（2026-08-04 复核）
 
@@ -285,7 +285,7 @@ AuditedRequest {
 
 本期不将 Responses → Anthropic 放入 G3：用户请求 Responses 时优先走上游原生 Responses，其次仅保留已经存在的 Responses → Chat 兼容路径。二期可参考 [CLIProxyAPI 的成对 translator registry](https://github.com/router-for-me/CLIProxyAPI/blob/a88197f845c979132c8978ea223c6af05cc81536/internal/translator/claude/openai/responses/init.go#L10-L17)，实现 `Responses ↔ Anthropic Messages` 的请求、非流响应与流响应三套 codec。
 
-但不能照搬其静默降级：其实现对多项 Responses 工具/参数无损性不足，也会静默省略部分 built-in tool。WaLiAPI 的二期验收前提是逐字段 support matrix；未知或不支持字段返回 `UnsupportedFeatures`、直接 4xx、上游零调用；并遵循“首次响应字节下发前可切换上游、下发后不可重试”的流式约束。
+但不能照搬其静默降级：其实现对多项 Responses 工具/参数无损性不足，也会静默省略部分 built-in tool。LLMAPI 的二期验收前提是逐字段 support matrix；未知或不支持字段返回 `UnsupportedFeatures`、直接 4xx、上游零调用；并遵循“首次响应字节下发前可切换上游、下发后不可重试”的流式约束。
 
 ### 6.0.3 本期优先：Chat Completions ↔ Anthropic Messages codec
 
@@ -329,16 +329,16 @@ AuditedRequest {
 
 ### 6.3 下游公开接口兼容表
 
-| 下游 WaLiAPI 接口 | G1：首选上游候选 | G2：允许降级 | 不可用时 |
+| 下游 LLMAPI 接口 | G1：首选上游候选 | G2：允许降级 | 不可用时 |
 | --- | --- | --- | --- |
 | `/v1/chat/completions` | OpenAI + `chat_completions` | 完整支持请求特征的 Anthropic Messages codec；Ollama `/api/chat` 另期 | 503，说明没有支持 Chat 的渠道 |
 | `/v1/responses` | OpenAI + 原生 `responses` | 仅 `responses_via_chat_v1` 的显式 Responses→Chat codec | 503，说明没有支持 Responses 的渠道 |
 | `/v1/messages` | Anthropic + `messages` 语义 JSON 直通 | 完整支持请求特征的 OpenAI Chat codec；原生 Ollama 另期 | 503/4xx，禁止静默删字段 |
 | `/v1/messages/count_tokens` | Anthropic + `count_tokens` | 无 | 501（保持当前准确计数语义） |
 | 现有 `/v1/embeddings`、图像、音频等 | 保持现有逻辑 | 本期不把它们误路由给仅聊天协议渠道 | 现有错误语义 |
-| Ollama 原生入站接口 | 本期不新增为 WaLiAPI 公共接口 | 无 | 不适用；Ollama 仅作为上游协议，正式开放其配置 UI 前必须完成 `/api/chat` executor 与下游 Chat 转换链 |
+| Ollama 原生入站接口 | 本期不新增为 LLMAPI 公共接口 | 无 | 不适用；Ollama 仅作为上游协议，正式开放其配置 UI 前必须完成 `/api/chat` executor 与下游 Chat 转换链 |
 
-特别注意：界面中的“Ollama 协议”指上游原生 `/api/chat`。当前 WaLiAPI 对外提供的是 OpenAI/Anthropic 兼容网关；如果要开放 `/api/chat` 作为下游公共接口，应单独立项，不应把上游选择器的改动误认为 API 承诺。
+特别注意：界面中的“Ollama 协议”指上游原生 `/api/chat`。当前 LLMAPI 对外提供的是 OpenAI/Anthropic 兼容网关；如果要开放 `/api/chat` 作为下游公共接口，应单独立项，不应把上游选择器的改动误认为 API 承诺。
 
 ## 7. 模型同步、映射与默认值
 
@@ -424,7 +424,7 @@ AuditedRequest {
 
 ## 12. 已确认的产品决策
 
-1. Ollama 支持 OpenAI/Anthropic 兼容时，必须出现在相应协议 Tab 的供应商下拉；不新增 WaLiAPI 对外 Ollama 服务。
+1. Ollama 支持 OpenAI/Anthropic 兼容时，必须出现在相应协议 Tab 的供应商下拉；不新增 LLMAPI 对外 Ollama 服务。
 2. Anthropic 的字节预设名称固定为“字节豆包（Coding Plan）”。
 3. 智谱 Anthropic 根地址固定为 `https://open.bigmodel.cn/api/anthropic`；Moonshot AI 不提供 Anthropic 预设。
 4. 每次提交前必须验证当前草稿的已启用端点；测试失败时由用户显式决定修改配置或仍然保存。

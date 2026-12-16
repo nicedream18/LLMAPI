@@ -1,6 +1,6 @@
 # 架构决策记录（ADR）索引
 
-本目录存放 WaLiAPI 的架构决策记录（Architecture Decision Record）。每份 ADR 记录一个有长期影响的技术决策：背景、决策内容、备选方案与影响。
+本目录存放 LLMAPI 的架构决策记录（Architecture Decision Record）。每份 ADR 记录一个有长期影响的技术决策：背景、决策内容、备选方案与影响。
 
 约定：
 

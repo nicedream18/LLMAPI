@@ -1,13 +1,13 @@
 [package]
-name = "waliapi"
+name = "llmapi"
 version = "0.4.5"
-description = "WaLiAPI - Local LLM API Gateway"
+description = "LLMAPI - Local LLM API Gateway"
 authors = ["xiaofuge"]
 edition = "2021"
-default-run = "waliapi"
+default-run = "llmapi"
 
 [lib]
-name = "waliapi_lib"
+name = "llmapi_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -114,14 +114,14 @@ serde_yaml = "0.9.34"
 
 [features]
 # desktop-ui：桌面专属能力（托盘图标/文件对话框/开机自启/OAuth 打开系统浏览器），
-# 会引入 GTK/DBus 等动态库；headless（waliapi-web）用 --no-default-features 关闭。
+# 会引入 GTK/DBus 等动态库；headless（llmapi-web）用 --no-default-features 关闭。
 default = ["desktop-ui"]
 desktop-ui = ["tauri/tray-icon"]
 embed-web = ["dep:rust-embed"]
 
 [profile.release]
 # LTO + 单 CGU：让链接器彻底丢弃 headless 二进制未引用的桌面端代码
-# （否则 waliapi_lib::run<Wry> 与路由 handler 共驻同一 CGU，wry/webkit 会被链入 NEEDED）
+# （否则 llmapi_lib::run<Wry> 与路由 handler 共驻同一 CGU，wry/webkit 会被链入 NEEDED）
 lto = "fat"
 codegen-units = 1
 # 不要设置 panic = "abort"：release 下它会让 panic 直接终止进程，

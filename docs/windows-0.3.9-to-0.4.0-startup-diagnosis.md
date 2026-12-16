@@ -18,8 +18,8 @@
 | 最初 0.4.0 发布标签 `all-v0.4.0` | `90d56ee8932fc97015be663a31324f4db810547b` |
 | 最新 0.4.0 分支 / `all-v0.4.0.1` | `036416ce3bf2a4083ac0649b02aec3c910b80b02`，WAL 容错修复 |
 | 行尾规则引入提交 | `85205af7ef130ca7fb12277776198cb792559b58`，2026-10-08 21:35 +08:00 |
-| 排查时本地运行程序 | `waliapi.exe`，产品版本 0.3.9，已回退 |
-| 本地数据库 | `%APPDATA%\waliapi.xiaofuge.cn\waliapi.db`，约 11.1 GB |
+| 排查时本地运行程序 | `llmapi.exe`，产品版本 0.3.9，已回退 |
+| 本地数据库 | `%APPDATA%\com.nicedream18.llmapi\llmapi.db`，约 11.1 GB |
 | 数据库迁移版本 | 45，未应用新版唯一新增迁移 046 |
 | 旧校验值与当前 LF 文件比较 | 1～45 全部不匹配 |
 | 将同一文件仅转为 CRLF 后再比较 | 1～45 全部匹配，无无法识别的内容差异 |
@@ -28,7 +28,7 @@
 
 初始排查只读取迁移元数据、存储信息和统计数量，没有展示账号凭证、渠道密钥或请求正文。后续安装验收使用本机一致性数据库副本，凭证通过摘要核对；详见[重新打包与安装验收](windows-upgrade-repackage-verification.md)。
 
-本地 `waliapi.log.2026-10-09` 中多次出现以下序列（时间转换为北京时间）：
+本地 `llmapi.log.2026-10-09` 中多次出现以下序列（时间转换为北京时间）：
 
 | 开始备份 | 完成备份 | 耗时 | 结果 |
 | --- | --- | --- | --- |
@@ -37,14 +37,14 @@
 | 15:36:58 | 15:37:07 | 8.40 秒 | 同上 |
 | 16:54:30 | 16:55:19 | 48.33 秒 | 同上 |
 
-15:29、15:36、15:37、16:55 的后续启动则出现 `WaLiAPI server listening on http://127.0.0.1:8777`，与回退后 0.3.9 可正常运行一致。
+15:29、15:36、15:37、16:55 的后续启动则出现 `LLMAPI server listening on http://127.0.0.1:8777`，与回退后 0.3.9 可正常运行一致。
 
 ## 复现与验证
 
 只读现场检查：
 
 ```powershell
-python scripts/diagnose-upgrade-checksums.py --database "$env:APPDATA\waliapi.xiaofuge.cn\waliapi.db"
+python scripts/diagnose-upgrade-checksums.py --database "$env:APPDATA\com.nicedream18.llmapi\llmapi.db"
 ```
 
 退出码 1 表示存在校验值不兼容；`line_ending_only_versions` 是能证明仅由 LF/CRLF 变化导致的版本，`unrecognized_versions` 表示应继续拒绝升级、进一步排查的版本。该脚本使用 SQLite `mode=ro` 和 `query_only`，不会执行修复。

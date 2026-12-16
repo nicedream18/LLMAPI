@@ -1,15 +1,15 @@
 //! 实际模型请求、响应来源与持久化会话来源必须一致。
 use axum::{routing::post, Json, Router};
-use serde_json::{json, Value};
-use std::sync::{Arc, Mutex};
-use waliapi_lib::db::repository::Repository;
-use waliapi_lib::services::knowledge::{
+use llmapi_lib::db::repository::Repository;
+use llmapi_lib::services::knowledge::{
     models::ConversationMessage,
     rag,
     repository::{ChunkInsert, KbRepository},
     retriever,
 };
-use waliapi_lib::settings_store::SettingsStore;
+use llmapi_lib::settings_store::SettingsStore;
+use serde_json::{json, Value};
+use std::sync::{Arc, Mutex};
 
 #[tokio::test]
 async fn ask_reports_only_sources_that_were_sent_to_the_model() {

@@ -1,7 +1,7 @@
 # 执行记录
 
 ## result
-IMPLEMENTED — 已构建 release 安装到 `/Applications/WaLiAPI.app`，长流式请求端到端验证通过。
+IMPLEMENTED — 已构建 release 安装到 `/Applications/LLMAPI.app`，长流式请求端到端验证通过。
 
 ## changed files
 

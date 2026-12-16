@@ -9,8 +9,8 @@ use sqlx::sqlite::SqliteJournalMode;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool, SqlitePoolOptions};
 use tauri::{AppHandle, Manager};
 
-/// 迁移前备份文件名前缀。备份形如 `waliapi.db.pre-upgrade-20260806-190400`，与数据库同目录。
-const BACKUP_PREFIX: &str = "waliapi.db.pre-upgrade-";
+/// 迁移前备份文件名前缀。备份形如 `llmapi.db.pre-upgrade-20260806-190400`，与数据库同目录。
+const BACKUP_PREFIX: &str = "llmapi.db.pre-upgrade-";
 
 /// 保留的最近备份份数（超出后删除最旧的）。
 const BACKUP_KEEP: usize = 3;
@@ -346,7 +346,7 @@ async fn current_db_version(pool: &SqlitePool) -> i64 {
     max.unwrap_or(0)
 }
 
-/// 生成本次备份路径：`waliapi.db.pre-upgrade-<YYYYmmdd-HHMMSS>`，与数据库同目录。
+/// 生成本次备份路径：`llmapi.db.pre-upgrade-<YYYYmmdd-HHMMSS>`，与数据库同目录。
 fn make_backup_path(db_path: &Path) -> PathBuf {
     let ts = chrono::Local::now().format("%Y%m%d-%H%M%S");
     db_path.with_file_name(format!("{BACKUP_PREFIX}{ts}"))
@@ -384,7 +384,7 @@ fn prune_old_backups(db_path: &Path) -> Result<(), String> {
 /// 迁移前自动备份。仅当数据库已存在（有迁移记录）且 schema 版本低于当前迁移集时执行。
 ///
 /// 备份用 SQLite `VACUUM INTO` 生成一致事务快照（包含 WAL 内已提交数据），命名
-/// `waliapi.db.pre-upgrade-<YYYYmmdd-HHMMSS>`，随后按 `BACKUP_KEEP` 清理旧备份。
+/// `llmapi.db.pre-upgrade-<YYYYmmdd-HHMMSS>`，随后按 `BACKUP_KEEP` 清理旧备份。
 /// 恢复完整快照前必须停止全部实例并关闭连接，再隔离原库及其 -wal/-shm。
 /// 中断的 VACUUM INTO 可能留下不完整目标文件，不应作为成功备份使用。
 ///
@@ -431,11 +431,11 @@ impl Database {
         Self::new_with_path(&app_data_dir).await
     }
 
-    /// headless（waliapi-web）入口：显式指定数据目录。
+    /// headless（llmapi-web）入口：显式指定数据目录。
     pub async fn new_with_path(app_data_dir: &Path) -> Self {
         std::fs::create_dir_all(app_data_dir).expect("failed to create app data dir");
 
-        let db_path = app_data_dir.join("waliapi.db");
+        let db_path = app_data_dir.join("llmapi.db");
 
         let pool = SqlitePoolOptions::new()
             .max_connections(5)
@@ -513,7 +513,7 @@ mod tests {
     use std::time::{Duration, SystemTime};
 
     fn temp_dir() -> PathBuf {
-        std::env::temp_dir().join(format!("waliapi-backup-{}", uuid::Uuid::new_v4()))
+        std::env::temp_dir().join(format!("llmapi-backup-{}", uuid::Uuid::new_v4()))
     }
 
     async fn test_pool(db_path: &Path) -> SqlitePool {
@@ -556,7 +556,7 @@ mod tests {
 
     #[test]
     fn make_backup_path_uses_pre_upgrade_prefix() {
-        let db_path = Path::new("/tmp/waliapi/waliapi.db");
+        let db_path = Path::new("/tmp/llmapi/llmapi.db");
         let backup = make_backup_path(db_path);
         let name = backup.file_name().unwrap().to_string_lossy().to_string();
         assert!(name.starts_with(BACKUP_PREFIX), "备份名应带前缀: {name}");
@@ -570,7 +570,7 @@ mod tests {
                 .all(|(_, c)| c.is_ascii_digit()),
             "时间戳除分隔符外应全为数字: {ts}"
         );
-        assert_eq!(backup.parent(), Some(Path::new("/tmp/waliapi")));
+        assert_eq!(backup.parent(), Some(Path::new("/tmp/llmapi")));
     }
 
     #[test]
@@ -590,10 +590,10 @@ mod tests {
             let _ = f.set_modified(ts);
         }
         // 无关文件不应被清理
-        std::fs::write(dir.join("waliapi.db"), b"db").unwrap();
-        std::fs::write(dir.join("config.toml.waliapi-backup"), b"cfg").unwrap();
+        std::fs::write(dir.join("llmapi.db"), b"db").unwrap();
+        std::fs::write(dir.join("config.toml.llmapi-backup"), b"cfg").unwrap();
 
-        prune_old_backups(&dir.join("waliapi.db")).unwrap();
+        prune_old_backups(&dir.join("llmapi.db")).unwrap();
 
         let remaining: Vec<String> = std::fs::read_dir(&dir)
             .unwrap()
@@ -609,9 +609,9 @@ mod tests {
                 "应保留最新的三份，但找到: {name}"
             );
         }
-        assert!(dir.join("waliapi.db").exists(), "数据库文件不应被清理");
+        assert!(dir.join("llmapi.db").exists(), "数据库文件不应被清理");
         assert!(
-            dir.join("config.toml.waliapi-backup").exists(),
+            dir.join("config.toml.llmapi-backup").exists(),
             "配置文件不应被清理"
         );
 
@@ -622,7 +622,7 @@ mod tests {
     async fn creates_backup_when_schema_is_behind() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let db_path = dir.join("waliapi.db");
+        let db_path = dir.join("llmapi.db");
         let pool = test_pool(&db_path).await;
         seed_legacy_db(&pool).await;
 
@@ -660,7 +660,7 @@ mod tests {
     async fn no_backup_when_already_latest() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let db_path = dir.join("waliapi.db");
+        let db_path = dir.join("llmapi.db");
         let pool = test_pool(&db_path).await;
         seed_legacy_db(&pool).await;
         // 把迁移记录改成当前最新版本
@@ -691,7 +691,7 @@ mod tests {
     async fn startup_upgrades_windows_crlf_migration_history() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let pool = test_pool(&dir.join("waliapi.db")).await;
+        let pool = test_pool(&dir.join("llmapi.db")).await;
         let legacy = sqlx::migrate::Migrator {
             migrations: std::borrow::Cow::Owned(
                 sqlx::migrate!("./migrations")
@@ -755,7 +755,7 @@ mod tests {
     async fn line_ending_repair_preserves_unknown_checksums_and_is_idempotent() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let pool = test_pool(&dir.join("waliapi.db")).await;
+        let pool = test_pool(&dir.join("llmapi.db")).await;
         let migrator = sqlx::migrate!("./migrations");
         migrator.run(&pool).await.unwrap();
         let unknown = vec![0xab; 48];
@@ -839,7 +839,7 @@ mod tests {
     async fn startup_converts_legacy_delete_database_and_close_reopen_preserves_data() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let db_path = dir.join("waliapi.db");
+        let db_path = dir.join("llmapi.db");
         let legacy = SqlitePoolOptions::new()
             .max_connections(1)
             .connect_with(
@@ -900,7 +900,7 @@ mod tests {
     async fn wal_enable_failure_while_locked_degrades_instead_of_panicking() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let db_path = dir.join("waliapi.db");
+        let db_path = dir.join("llmapi.db");
 
         // 夹具：DELETE 模式库 + 另一连接持有写锁（模拟升级时旧实例
         // 未退出、杀毒/同步工具短暂持锁等占用场景）。
@@ -967,7 +967,7 @@ mod tests {
     async fn wal_reader_keeps_snapshot_without_blocking_writer_or_passive_checkpoint() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let pool = wal_pool(&dir.join("waliapi.db"), 5).await;
+        let pool = wal_pool(&dir.join("llmapi.db"), 5).await;
         sqlx::query("CREATE TABLE status_fixture (status TEXT NOT NULL)")
             .execute(&pool)
             .await
@@ -1019,7 +1019,7 @@ mod tests {
     async fn vacuum_backup_restores_committed_data_that_is_only_in_wal() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let db_path = dir.join("waliapi.db");
+        let db_path = dir.join("llmapi.db");
         let pool = wal_pool(&db_path, 1).await;
         seed_legacy_db(&pool).await;
         checkpoint_wal(&pool).await.unwrap();
@@ -1034,7 +1034,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(std::fs::read(&db_path).unwrap(), main_before);
-        assert!(std::fs::metadata(dir.join("waliapi.db-wal")).unwrap().len() > 32);
+        assert!(std::fs::metadata(dir.join("llmapi.db-wal")).unwrap().len() > 32);
 
         let backup = backup_before_migration(&pool, &db_path)
             .await
@@ -1067,9 +1067,9 @@ mod tests {
     async fn wal_backup_error_preserves_source_data_and_keeps_it_writable() {
         let dir = temp_dir();
         std::fs::create_dir_all(&dir).unwrap();
-        let pool = wal_pool(&dir.join("waliapi.db"), 1).await;
+        let pool = wal_pool(&dir.join("llmapi.db"), 1).await;
         seed_legacy_db(&pool).await;
-        let invalid_target = dir.join("nonexistent-parent").join("waliapi.db");
+        let invalid_target = dir.join("nonexistent-parent").join("llmapi.db");
         let error = backup_before_migration(&pool, &invalid_target)
             .await
             .unwrap_err();

@@ -1,10 +1,10 @@
-use serde_json::json;
-use sqlx::SqlitePool;
-use waliapi_lib::security::{
+use llmapi_lib::security::{
     gate::{gate_original, DownstreamProtocol},
     rules::{CreateCustomRuleInput, CustomRuleRepository},
     SecurityAction, SecuritySettings,
 };
+use serde_json::json;
+use sqlx::SqlitePool;
 
 /// In-memory SQLite with all migrations applied.
 async fn fresh_db() -> SqlitePool {

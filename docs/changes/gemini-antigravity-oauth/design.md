@@ -7,7 +7,7 @@
 
 1. **兼容标识不变**：provider ID 保持 `gemini`，不改数据库 schema、路由协议和 Gemini codec。
 2. **凭据域升级**：新 payload 写入 `version: 2`、`oauth_client: "antigravity"`。refresh 和 outbound 对旧/无标识 payload fail closed，要求重新登录，绝不把旧 Gemini CLI refresh token 交给 Antigravity client。
-3. **OAuth 与官方实现对齐**：使用 Antigravity client ID/secret、五项 scopes、`localhost` + `/oauth-callback`、`access_type=offline`、`prompt=consent`；保留 WaLiAPI 自己的严格 state 校验；移除 PKCE 参数。
+3. **OAuth 与官方实现对齐**：使用 Antigravity client ID/secret、五项 scopes、`localhost` + `/oauth-callback`、`access_type=offline`、`prompt=consent`；保留 LLMAPI 自己的严格 state 校验；移除 PKCE 参数。
 4. **回调语义准确**：callback 页面只说明“授权已收到，正在应用内完成登录”，不提前宣称账号登录完成；错误 callback 返回明确失败状态。
 5. **个人账号 onboarding**：调用 `loadCodeAssist`，复用服务器返回 project；无 project 时仅在 `free-tier` 明确可用时调用 `onboardUser("free-tier")`；解析 ineligible tiers，验证 URL 单独呈现，其他不符合条件返回稳定、脱敏错误。
 6. **Antigravity wire profile**：base URL 改为 `daily-cloudcode-pa.googleapis.com`，统一 Antigravity metadata 与 User-Agent。保留已验证的 generate/stream envelope。

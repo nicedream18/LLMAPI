@@ -50,7 +50,7 @@ export const ENDPOINT_PATHS: Record<string, string> = {
 
 - [ ] **Step 2: 类型检查**
 
-Run: `cd /Users/xian/Project/ai/WaLiAPI && npm run build`
+Run: `cd /Users/xian/Project/ai/LLMAPI && npm run build`
 Expected: 构建通过（tsc 无错误）。
 
 - [ ] **Step 3: Commit**
@@ -84,7 +84,7 @@ function joinUrl(base: string, path: string): string {
 
 - [ ] **Step 2: 类型检查**
 
-Run: `cd /Users/xian/Project/ai/WaLiAPI && npm run build`
+Run: `cd /Users/xian/Project/ai/LLMAPI && npm run build`
 Expected: 构建通过。函数当前未被调用，tsc 不会报未使用（模块内被 Task 3 引用后即使用）。
 
 - [ ] **Step 3: Commit**
@@ -167,12 +167,12 @@ import {
 
 - [ ] **Step 4: 类型检查**
 
-Run: `cd /Users/xian/Project/ai/WaLiAPI && npm run build`
+Run: `cd /Users/xian/Project/ai/LLMAPI && npm run build`
 Expected: 构建通过，无类型错误。
 
 - [ ] **Step 5: 手动核对渲染**
 
-Run: `cd /Users/xian/Project/ai/WaLiAPI && npm run dev`（本地起 Vite；如需 Tauri 全量可 `npm run tauri dev`）
+Run: `cd /Users/xian/Project/ai/LLMAPI && npm run dev`（本地起 Vite；如需 Tauri 全量可 `npm run tauri dev`）
 
 手动检查三协议（新建与编辑各一次）：
 1. OpenAI 预设，勾选 Chat Completions + Responses：预览出现两行 `https://api.openai.com/v1/chat/completions` 与 `https://api.openai.com/v1/responses`；取消勾选 Chat 后该行消失。

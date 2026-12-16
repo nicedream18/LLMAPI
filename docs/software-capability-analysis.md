@@ -1,4 +1,4 @@
-# WaLiAPI「软件对接能力域」完整分析
+# LLMAPI「软件对接能力域」完整分析
 
 > 目标：在现有 知识库（KB）/ Wiki / MCP 三个能力之外，新增**软件对接**能力——针对本地软件实现可控操作，并把操作能力以 MCP 工具形式暴露，供 AI Agent 调用。首期以「微信」为代表案例，同时预留「接口（HTTP API）」「串口」等后续能力域的扩展位。
 >
@@ -40,7 +40,7 @@
 ### 路径 A：原生接口对接（首选，稳定）
 软件自身提供本地 API：HTTP 端口（Ollama `11434`、Jupyter、qBittorrent WebUI）、CLI（`git`、`ffmpeg`、`brew`、`code`）、IPC/Socket（Docker unix socket、mpd）。
 - **实现**：HTTP 用现成 reqwest；CLI 用 `tokio::process` 白名单执行器。
-- **特点**：语义清晰、结果结构化、跨平台一致、几乎不碎。WaLiAPI 已有完整的 HTTP 客户端与并发基础设施，这类对接成本最低。
+- **特点**：语义清晰、结果结构化、跨平台一致、几乎不碎。LLMAPI 已有完整的 HTTP 客户端与并发基础设施，这类对接成本最低。
 - **覆盖面**：开发者工具、下载器、数据库客户端、媒体服务、自研软件——覆盖面比想象大，但不含微信。
 
 ### 路径 B：系统脚本桥（次选，平台分叉）
@@ -58,10 +58,10 @@ macOS AppleScript / JXA（`osascript`）、Windows COM + PowerShell、Linux DBus
 ### 路径 D：注入 / Hook（不建议做进主线）
 DLL 注入、内存 hook、逆向私有协议（Windows 上的 WeChatFerry 等）。
 - **特点**：能力最强（能拿到完整消息收发），但：违反软件用户协议、账号封禁风险由用户承担、随目标软件版本升级极易失效、有安全与法律风险。
-- **结论**：**WaLiAPI 主线不内置**。可作为社区外挂连接器留接口，文档明示风险，责任归用户。
+- **结论**：**LLMAPI 主线不内置**。可作为社区外挂连接器留接口，文档明示风险，责任归用户。
 
 ### 路径 E：MCP 聚合网关（免费的能力放大器）
-社区已有大量现成 MCP Server（filesystem、playwright 浏览器、各类软件官方 MCP）。WaLiAPI 作为**MCP 出口网关**，把外部 stdio/SSE MCP Server 的工具**代理聚合**进自己的 `/mcp`。
+社区已有大量现成 MCP Server（filesystem、playwright 浏览器、各类软件官方 MCP）。LLMAPI 作为**MCP 出口网关**，把外部 stdio/SSE MCP Server 的工具**代理聚合**进自己的 `/mcp`。
 - **实现**：进程管理（`tokio::process` 托管 stdio 子进程）+ JSON-RPC 转发 + 工具改名空间（如 `software__chrome__navigate`）。
 - **特点**：一次性投入，之后「接入新软件」很大程度变成「接一个现成 MCP」，与路径 A/B/C 互补——**这是本能力域的架构底座之一**，也天然回答了「通用解决方案」诉求。
 
@@ -86,7 +86,7 @@ DLL 注入、内存 hook、逆向私有协议（Windows 上的 WeChatFerry 等�
 | 官方 API | 双端 | ❌ | 微信不提供本地/个人号 API；公众号/企业微信是另一套云端体系，不属于「本地软件操作」 |
 | AppleScript | macOS | ⚠️ 极有限 | 微信 macOS 未公开脚本字典，只能靠 System Events 做菜单/键盘级操作（本质是路径 C） |
 | Accessibility/AX 读屏 | macOS | ⚠️ 可做只读为主 | 需辅助功能授权；可读取会话列表与消息文本、定位窗口、模拟输入发送。界面结构随版本变化，需持续适配 |
-| UIA 自动化 | Windows | ✅ 社区方案成熟 | wxauto 等开源项目基于 UIA 实现收发消息；可作为外置进程被 WaLiAPI 通过路径 A（CLI/HTTP 包装）或路径 E（MCP 聚合）接入 |
+| UIA 自动化 | Windows | ✅ 社区方案成熟 | wxauto 等开源项目基于 UIA 实现收发消息；可作为外置进程被 LLMAPI 通过路径 A（CLI/HTTP 包装）或路径 E（MCP 聚合）接入 |
 | 注入 Hook | Windows | ❌ 不进主线 | 见路径 D 结论：封号与合规风险 |
 
 **微信建议落地形态（macOS 环境）**：

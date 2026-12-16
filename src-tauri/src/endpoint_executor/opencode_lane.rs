@@ -2,7 +2,7 @@
 //!
 //! 上游 `https://opencode.ai/inference/v1/*` 不是普通的 OpenAI 兼容端点：
 //! 网关对每个请求做 **v2 客户端指纹门禁**，任一条不满足即 403 FreeTierError。
-//! 本模块把 WaLiAPI 的通用转发请求就地整形为门禁接受的形状。
+//! 本模块把 LLMAPI 的通用转发请求就地整形为门禁接受的形状。
 //! 事实来源：dsh-our-free-model `src/upstream.js`（v2 形状，2026-10-16/10-17 逐项实测），
 //! 会话 id 编码参考 https://github.com/jasonxu114514/opencode2api。
 //!

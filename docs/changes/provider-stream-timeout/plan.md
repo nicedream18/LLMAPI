@@ -4,13 +4,13 @@
 
 ## objective
 
-修复 Claude Code（以及任何长回答场景）通过 WaLiAPI 调用账号型上游时，流在
+修复 Claude Code（以及任何长回答场景）通过 LLMAPI 调用账号型上游时，流在
 固定 30 秒处被切断、下游报 `Server error mid-response` 的问题。
 
 ## 现象与证据
 
 - Claude Code：`API Error: Server error mid-response. The response above may be incomplete.`
-- WaLiAPI 日志（`17:08:42Z`，Claude Code 触发）：
+- LLMAPI 日志（`17:08:42Z`，Claude Code 触发）：
   `502 /v1/messages` → `grok-4.7`，`stream_committed=1`，
   `stream interrupted: error decoding response body (root: operation timed out)`
 - 复现：对一个长输出请求，旧实例在**正好 30 秒**处停止，在 2486 个事件后收到

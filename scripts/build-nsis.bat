@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM WaLiAPI build helper (NSIS only).
+REM LLMAPI build helper (NSIS only).
 REM User requirement: every delivered test artifact must keep a
 REM timestamp suffix (YYYYMMDD-HHMMSS) so a new build never
 REM overwrites the previous one under the same version number.

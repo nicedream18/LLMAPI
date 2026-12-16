@@ -1,7 +1,7 @@
 # 执行记录
 
 ## result
-IMPLEMENTED — 已构建 release 安装到 `/Applications/WaLiAPI.app` 并验证。
+IMPLEMENTED — 已构建 release 安装到 `/Applications/LLMAPI.app` 并验证。
 
 ## changed files
 

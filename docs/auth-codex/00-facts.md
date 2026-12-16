@@ -16,7 +16,7 @@
 - **当前没有任何用户登录 / OAuth / 会话概念**。全库搜 `login|oauth|signin|account|logout` 前端后端均为 0 命中。
 - **现有 Codex 关联**：
   - `protocol/` 下有 Responses ↔ Chat ↔ Anthropic 的流式转换桥（`sse_bridge.rs`），Codex 走 wire 层已支持。
-  - `commands/app_config.rs:363-428` `write_codex()`：往 `~/.codex/config.toml` 写 `waliapi` provider（`experimental_bearer_token` 指向网关）。
+  - `commands/app_config.rs:363-428` `write_codex()`：往 `~/.codex/config.toml` 写 `llmapi` provider（`experimental_bearer_token` 指向网关）。
   - `commands/import_export.rs:586-686` `scan_local_ai_configs`：读 `~/.codex/config.{json,toml}`（**不读 auth.json**）。
   - App 从不 spawn `codex` / `claude` 二进制。
 
@@ -76,7 +76,7 @@
 - **ModelState**（`types.go:180-195`）：每模型执行状态 `Status` / `Unavailable` / `NextRetryAfter` / `LastError` / `Quota`。
 - **触发**：HTTP 429 → `Quota.Exceeded=true, Reason="quota"`，`NextRecoverAt` 取 `Retry-After` 头或指数退避；404 冷 12h；408/500/502/503/504 冷临时错（`conductor_cooldown.go:1775-1806`）。
 - **恢复**：`ResetQuota`（`conductor_cooldown.go:425`）清空该 auth 的 cooldown/quota；cooldown 状态独立持久化到 `.cds` 文件（`FileCooldownStateStore`），与 auth 令牌文件分离。
-- **按 provider 限额窗口（free=月、非 free=周）**：codex 实际**没有 5 小时限额**——free 号实测返回 30 天月窗口（`primary.window_minutes=43200`），非 free 常见周窗口。CPA 没有写死专用窗口字段；它把限额当作**运行时 cooldown/quota 状态**（429 触发、Retry-After/退避恢复），通用化到所有 auth。CPA 的做法是「不特判，触发时标记 + 自动恢复」。WaLiAPI 对齐：窗口类型按 `window_minutes` 动态推导，不硬编码 free/非 free。
+- **按 provider 限额窗口（free=月、非 free=周）**：codex 实际**没有 5 小时限额**——free 号实测返回 30 天月窗口（`primary.window_minutes=43200`），非 free 常见周窗口。CPA 没有写死专用窗口字段；它把限额当作**运行时 cooldown/quota 状态**（429 触发、Retry-After/退避恢复），通用化到所有 auth。CPA 的做法是「不特判，触发时标记 + 自动恢复」。LLMAPI 对齐：窗口类型按 `window_minutes` 动态推导，不硬编码 free/非 free。
 - **自动刷新路由**：`auto_refresh_loop.go` 存在（后台刷新循环）；cooldown 过期后 auth 自动回到候选（`restoreCooldownRecordLocked`）。
 
 ### 5.3 CPA 删除 auth = 纯本地移除，无远端 revoke（调研事实，2026-08-09 复核源码）
@@ -85,7 +85,7 @@
 - **Store 层 `Delete`**（三处实现，动作一致）：`ObjectTokenStore` 删本地文件 + 删远端**对象存储**副本（`internal/store/objectstore.go:273-294`）；`PostgresStore` 删本地文件 + 删 DB 行（`postgresstore.go:366-388`）；`GitTokenStore` 删本地文件 + git commit/push「Delete auth …」（`gitstore.go:522-529`）。
 - **「远端」≠ provider revoke**：上面的远端只指 CPA 自己存储后端（对象存储 / git 仓库 / DB），是删除持久化副本，**不调用 provider 的 `oauth/revoke` 端点**。
 - **全仓库 `revoke` 检索**：仅 refresh 错误分支出现 `refresh_token_reused` 字样（`internal/runtime/executor/helps/home_refresh.go`），**无任何 `oauth/revoke` 调用**。删除动作不触碰 OpenAI/Claude 服务端会话。
-- **结论**：CPA 的删除语义 = 本网关移除（持久化 + 内存），与用户「删除后此账号不再参与路由」一致；WaLiAPI v1 对齐此语义（ADR-38），弹窗只问「是否删除」。
+- **结论**：CPA 的删除语义 = 本网关移除（持久化 + 内存），与用户「删除后此账号不再参与路由」一致；LLMAPI v1 对齐此语义（ADR-38），弹窗只问「是否删除」。
 
 ## 6. codex 限额响应头（事实）
 
@@ -96,10 +96,10 @@
   - 另有 `x-codex-limit-name`、credits 快照（`x-codex-credits-*` 是**布尔标志**，非数值）、`rate_limit_reached_type` 等。
 - **多 limit_id**：header 名里可带不同 limit id（`codex` / `codex_other`），解析时遍历。
 - **codex 自带解析器** `parse_rate_limit_for_limit` / `parse_all_rate_limits`（`rate_limits.rs:23-101`），返回 `RateLimitSnapshot { limit_id, limit_name, primary, secondary, credits, ... }`。可移植参考。
-- **空窗口丢弃**：上游保留规则（`has_data`）= `used_percent != 0 || window_minutes != 0 || reset_at 存在`；只有 `used-percent: 0` 的窗口不构成限额，WaLiAPI 解析层镜像该规则丢弃（见 02-design §5.3）。
-- **窗口标签**：WaLiAPI 前端只支持三种限额标签，按 `window_minutes` 近似匹配（±5%）→ **5H限额 / 周限额 / 月限额**；其它时长不标类型，显示裸「限额」，避免误导（曾因单位错误误标「12小时窗口」）。重置时间显示**具体时间点**（本地化月/日/时/分），而非相对时长；**上游未返回 `reset_at` 则不显示重置行**。
+- **空窗口丢弃**：上游保留规则（`has_data`）= `used_percent != 0 || window_minutes != 0 || reset_at 存在`；只有 `used-percent: 0` 的窗口不构成限额，LLMAPI 解析层镜像该规则丢弃（见 02-design §5.3）。
+- **窗口标签**：LLMAPI 前端只支持三种限额标签，按 `window_minutes` 近似匹配（±5%）→ **5H限额 / 周限额 / 月限额**；其它时长不标类型，显示裸「限额」，避免误导（曾因单位错误误标「12小时窗口」）。重置时间显示**具体时间点**（本地化月/日/时/分），而非相对时长；**上游未返回 `reset_at` 则不显示重置行**。
 - **事件通道**：`codex.rate_limits` SSE 事件也携带 `used_percent / window_minutes / reset_at`。
-- **专门限额端点（无流量权威源）**：`GET {backend-api}/wham/usage` 返回权威限额状态，字段为 `rate_limit.primary_window.{used_percent, limit_window_seconds, reset_at(UNIX秒)}` + `credits` + `spend_control`。实测：free 号 `limit_window_seconds=2592000`（30 天月限额）、plus 号 `604800`（7 天周限额）。WaLiAPI 在**模型同步后/刷新后/维护循环**主动探测并归一化写 `QuotaState`，失败静默保留旧值。
+- **专门限额端点（无流量权威源）**：`GET {backend-api}/wham/usage` 返回权威限额状态，字段为 `rate_limit.primary_window.{used_percent, limit_window_seconds, reset_at(UNIX秒)}` + `credits` + `spend_control`。实测：free 号 `limit_window_seconds=2592000`（30 天月限额）、plus 号 `604800`（7 天周限额）。LLMAPI 在**模型同步后/刷新后/维护循环**主动探测并归一化写 `QuotaState`，失败静默保留旧值。
 - 这就构成「有流量时解析响应头、无流量时主动探测 `wham/usage`」的完整更新链。
 
 ## 7. 本机 codex 登录态（实际 auth.json 结构 — 导入/写回的权威依据）
@@ -124,7 +124,7 @@
 - **邮箱**只在 `id_token` JWT payload 里（`email` claim，Google 登录 `z***@gmail.com`），顶层无 email 字段 → 导入时从 id_token 解析 email 作显示名。
 - **refresh_token** 是 opaque 字符串（非标准 JWT，中间段无法 base64 解码）→ 导入/写回一律按不透明字符串处理，不解析。
 - **account_id** 是稳定 UUID → 导入去重的自然键（同 account_id 视为已存在账号，覆盖刷新而非新增）。
-- **config.toml**（600）当前已被 `write_codex` 写入 waliapi provider（根级有 `experimental_bearer_token`，已脱敏），`auth_mode=chatgpt` 的 OAuth 登录态与 waliapi provider 并存。
+- **config.toml**（600）当前已被 `write_codex` 写入 llmapi provider（根级有 `experimental_bearer_token`，已脱敏），`auth_mode=chatgpt` 的 OAuth 登录态与 llmapi provider 并存。
 - 其他文件：`version.json`、`.codex-global-state.json`（全局状态，非令牌存储）、`history.jsonl`（会话历史）、`config.toml.bak-*` 系列、`mcp-oauth-locks/`。无 `auth.json.bak`、无 `.cds`。
 
 ## 8. 设计树（grilling 进度）
@@ -135,7 +135,7 @@
 | --- | --- |
 | Q1 Auth 定位 | ✅ A 账号即上游（消耗订阅额度） |
 | Q2 codex 登录执行方式 | ✅ A 内嵌 OAuth PKCE+localhost 回调，C 导入 auth.json 兜底 |
-| Q3 令牌存储 | ✅ A WaLiAPI DB 新表 auth_accounts |
+| Q3 令牌存储 | ✅ A LLMAPI DB 新表 auth_accounts |
 | Q4 前端拆分 | ✅ B 两个独立路由 /channels + /channels/auth |
 | Q5 多账号 | ✅ B 同 provider 多账号并存 |
 | Q6 账号型上游的路由集成形态 | ✅ A 路由层兼容 API 渠道 + Auth 账号 |
@@ -151,7 +151,7 @@
 | Q16 限额退出粒度 | ✅ A 账号级：限额触发整个账号踢出路由，恢复时整体回来 |
 | Q17 Auth tab UI | ✅ A 账号卡片列表（对齐 ApiKeysPage）；界面细节后续再设计，先核心功能 |
 | Q18 回写 codex CLI | ✅ D 手动：账号卡片上提供「写回本地 Codex CLI」按钮，点击才写 ~/.codex/auth.json |
-| Q19 与 UsagePage Codex 配置关系 | ✅ C 暂不联动：两者独立，用户手动切换 codex 用 WaLiAPI |
+| Q19 与 UsagePage Codex 配置关系 | ✅ C 暂不联动：两者独立，用户手动切换 codex 用 LLMAPI |
 | Q20 Tauri 命令集 | ✅ auth_accounts_list / auth_login / auth_login_import / auth_logout（纯本地删除，无 revoke）/ auth_refresh_token / auth_sync_models / auth_write_back / auth_toggle / auth_quota_status / auth_update(编辑名称/P/W) |
 | Q21 账号模型映射 | ✅ B v1 不支持 model_mapping：账号只透传上游 /models 模型名 |
 | Q22 账号失败降级 | ✅ A 账号与普通渠道同等级降级：失败自动试下一个候选（账号或普通渠道） |

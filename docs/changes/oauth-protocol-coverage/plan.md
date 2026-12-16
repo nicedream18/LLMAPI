@@ -59,12 +59,12 @@
 - `cargo fmt --check --manifest-path src-tauri/Cargo.toml`
 - `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --no-deps -- -D warnings`
 - `pnpm build`
-- `pnpm --filter waliapi-web build`
+- `pnpm --filter llmapi-web build`
 - `git diff --check 33ddd2898e928265295cba25322ad6f7c48b543c`
 
 ## compatibility and rollback
 
-配置写入仍使用现有 `.waliapi-backup`/`.waliapi-absent` 恢复协议，协议错误仅收紧此前静默接受的无效输入。回滚实现即可恢复旧行为；不需要迁移或外部数据变更。
+配置写入仍使用现有 `.llmapi-backup`/`.llmapi-absent` 恢复协议，协议错误仅收紧此前静默接受的无效输入。回滚实现即可恢复旧行为；不需要迁移或外部数据变更。
 
 ## unresolved questions
 

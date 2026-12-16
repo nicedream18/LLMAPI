@@ -1,4 +1,4 @@
-# WaLiAPI 知识库升级方案 v2
+# LLMAPI 知识库升级方案 v2
 
 > 基于现有架构 + DeepWiki 核心设计借鉴，涵盖多源录入、向量索引、对话历史、Token 降级、Deep Research 模式。
 

@@ -73,8 +73,8 @@ export function UsagePage() {
   const [usageTab, setUsageTab] = useState<UsageTab>("api");
 
   // Persist model & key selection across sessions
-  const modelStorageKey = "waliapi:usage-model";
-  const keyStorageKey = "waliapi:usage-key";
+  const modelStorageKey = "llmapi:usage-model";
+  const keyStorageKey = "llmapi:usage-key";
 
   useEffect(() => {
     Promise.all([
@@ -159,7 +159,7 @@ export function UsagePage() {
       setKeyValueLoading(false);
     }
   };
-  const keyForSamples = keyValue || "sk-waliapi-****";
+  const keyForSamples = keyValue || "sk-llmapi-****";
 
   // Three categories: API channel models, Auth account models, mapping aliases (unified).
   // Filtered by the selected API key's allowed/denied lists.

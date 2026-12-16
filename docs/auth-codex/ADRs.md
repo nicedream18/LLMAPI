@@ -5,17 +5,17 @@
 
 ## ADR-1：Auth 定位 = 账号即上游（account-as-upstream）
 
-- **决策**：登录后的 codex 账号被 WaLiAPI 视为一个上游渠道——网关用 OAuth 令牌代表用户访问 ChatGPT 后端（backend-api），**消耗的是 ChatGPT 订阅额度**，不依赖 OpenAI 平台 API key。
+- **决策**：登录后的 codex 账号被 LLMAPI 视为一个上游渠道——网关用 OAuth 令牌代表用户访问 ChatGPT 后端（backend-api），**消耗的是 ChatGPT 订阅额度**，不依赖 OpenAI 平台 API key。
 - **理由**：贴合「渠道管理」语境；现有 `protocol/` 流式转换桥（Responses↔Chat↔Anthropic）已能消化 Codex 的 Responses 流。
 - **影响**：账号需要具备 Channel 类似的路由能力（模型授权、优先级、统计、审计），但来源凭据是 OAuth 令牌而非静态 key。
 
 ## ADR-2：codex 登录执行方式 = 应用内嵌 OAuth PKCE + localhost 回调（优先），导入 auth.json 兜底
 
-- **决策**：首选在 WaLiAPI 内嵌完整浏览器 OAuth 流（系统浏览器 + `localhost` 回调 + PKCE S256，复刻 `codex login` 默认行为，`client_id=app_EMoamEEZ73f0CkXaXp7hrann`，刷新端点 `https://auth.openai.com/oauth/token`）。同时支持从本机已有 `~/.codex/auth.json` 一键导入。
+- **决策**：首选在 LLMAPI 内嵌完整浏览器 OAuth 流（系统浏览器 + `localhost` 回调 + PKCE S256，复刻 `codex login` 默认行为，`client_id=app_EMoamEEZ73f0CkXaXp7hrann`，刷新端点 `https://auth.openai.com/oauth/token`）。同时支持从本机已有 `~/.codex/auth.json` 一键导入。
 - **理由**：用户无需安装 codex CLI；本机已登录时导入成本最低。二者互不排斥。
 - **影响**：需内置 PKCE/回调服务器/令牌交换逻辑；导入路径需解析 auth.json 结构并做校验（access/refresh/account_id）。
 
-## ADR-3：令牌持久化 = WaLiAPI DB 通用两层结构（升级为 CPA 式）
+## ADR-3：令牌持久化 = LLMAPI DB 通用两层结构（升级为 CPA 式）
 
 - **决策**：新增 `auth_accounts` 表，采用**通用列 + provider 载荷**两层结构（对齐 CPA 的 `coreauth.Auth` + `TokenStorage` 思想，落到我们的 SQLite 仓储）：
   - **通用列**：`id / provider / label / account_id / status / disabled / priority / weight / quota_json / model_states_json / attributes_json / last_refreshed_at / next_refresh_after / next_retry_after / created_at / updated_at`。
@@ -123,7 +123,7 @@
 
 ## ADR-24：导入 auth.json = 校验 + 提示本机 codex 状态
 
-- **决策**：`auth_login_import` 校验 `auth.json` 字段齐全（auth_mode / tokens / account_id）且令牌未过期，读入 DB（Q23 覆盖刷新）。导入完成后**提示用户**：本机 codex 仍登录此账号，WaLiAPI 与 codex 令牌不自动同步（ADR-18 手动写回、ADR-19 不联动）。
+- **决策**：`auth_login_import` 校验 `auth.json` 字段齐全（auth_mode / tokens / account_id）且令牌未过期，读入 DB（Q23 覆盖刷新）。导入完成后**提示用户**：本机 codex 仍登录此账号，LLMAPI 与 codex 令牌不自动同步（ADR-18 手动写回、ADR-19 不联动）。
 - **理由**：导入只需字段级校验；提示避免"codex 那边令牌怎么没更新"的困惑。
 - **影响**：导入成功返回时附状态提示文案；前端展示。
 
@@ -163,8 +163,8 @@
 
 ## ADR-19：Auth 与 UsagePage Codex 配置暂不联动
 
-- **决策**：Auth 账号功能与现有 `UsagePage` 的 Codex 配置（`write_codex` → `~/.codex/config.toml`）**互不联动**。用户自行手动切换 codex 使用 WaLiAPI（在 config.toml 里选 waliapi provider）。Auth 不触碰 config.toml 逻辑。
-- **理由**：两者解决不同问题（Auth=网关侧账号；Codex 配置=CLI 侧指向网关）；用户明确「先让用户手动切 codex 使用 WaLiAPI」，v1 不自动化联动。
+- **决策**：Auth 账号功能与现有 `UsagePage` 的 Codex 配置（`write_codex` → `~/.codex/config.toml`）**互不联动**。用户自行手动切换 codex 使用 LLMAPI（在 config.toml 里选 llmapi provider）。Auth 不触碰 config.toml 逻辑。
+- **理由**：两者解决不同问题（Auth=网关侧账号；Codex 配置=CLI 侧指向网关）；用户明确「先让用户手动切 codex 使用 LLMAPI」，v1 不自动化联动。
 - **影响**：不动 `app_config.rs` 的 `write_codex`；Auth 只做账号登录/存储/路由/限额 + 手动写回 auth.json（ADR-18）。
 
 ## ADR-18：回写本地 Codex CLI = 手动触发

@@ -1,12 +1,12 @@
 <mxfile host="app.diagrams.net" agent="WaLiCode" version="24.7.17">
-  <diagram id="waliapi-arch-vertical" name="WaLiAPI 架构图（竖版）">
+  <diagram id="llmapi-arch-vertical" name="LLMAPI 架构图（竖版）">
     <mxGraphModel dx="800" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="1900" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
         <!-- ========== 标题 ========== -->
-        <mxCell id="title" value="WaLiAPI — 本地 LLM API 网关" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
+        <mxCell id="title" value="LLMAPI — 本地 LLM API 网关" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
           <mxGeometry x="80" y="15" width="640" height="32" as="geometry" />
         </mxCell>
         <mxCell id="subtitle" value="多协议转换 · 知识库 RAG · MCP 工具服务 — 端到端架构" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#666666;" vertex="1" parent="1">
@@ -59,8 +59,8 @@
           <mxGeometry x="125" y="240" width="545" height="26" as="geometry" />
         </mxCell>
 
-        <!-- AI 工具 → WaLiAPI 网关 -->
-        <mxCell id="e-tool-gw" value="OpenAI / Anthropic / Responses 协议&#xa;Authorization: Bearer sk-waliapi-*" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeColor=#6c8ebf;strokeWidth=2.5;fontSize=11;fontColor=#1a4d8f;labelBackgroundColor=#ffffff;" edge="1" parent="1">
+        <!-- AI 工具 → LLMAPI 网关 -->
+        <mxCell id="e-tool-gw" value="OpenAI / Anthropic / Responses 协议&#xa;Authorization: Bearer sk-llmapi-*" style="endArrow=classic;startArrow=classic;html=1;rounded=0;strokeColor=#6c8ebf;strokeWidth=2.5;fontSize=11;fontColor=#1a4d8f;labelBackgroundColor=#ffffff;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="400" y="275" as="sourcePoint" />
             <mxPoint x="400" y="305" as="targetPoint" />
@@ -68,9 +68,9 @@
         </mxCell>
 
         <!-- ========================================== -->
-        <!-- 第3层：WaLiAPI 网关主体                     -->
+        <!-- 第3层：LLMAPI 网关主体                     -->
         <!-- ========================================== -->
-        <mxCell id="gateway-group" value="🚪 WaLiAPI 本地网关（127.0.0.1:8777）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2.5;verticalAlign=top;fontStyle=1;fontSize=14;fontColor=#1a4d8f;" vertex="1" parent="1">
+        <mxCell id="gateway-group" value="🚪 LLMAPI 本地网关（127.0.0.1:8777）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2.5;verticalAlign=top;fontStyle=1;fontSize=14;fontColor=#1a4d8f;" vertex="1" parent="1">
           <mxGeometry x="60" y="305" width="680" height="475" as="geometry" />
         </mxCell>
 
@@ -336,7 +336,7 @@
         <mxCell id="legend-title" value="📌 图例" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="75" y="1393" width="50" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="legend1" value="🟦 WaLiAPI 网关" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="legend1" value="🟦 LLMAPI 网关" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="130" y="1393" width="100" height="20" as="geometry" />
         </mxCell>
         <mxCell id="legend2" value="🟨 LLM 渠道" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="1">
@@ -360,7 +360,7 @@
         <mxCell id="legend8" value="⇄ 双向 = 双向通信" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="370" y="1420" width="120" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="legend-note" value="从上到下：产研测 → AI 工具 → WaLiAPI 网关 → LLM 渠道 → 知识库（端到端）" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="1">
+        <mxCell id="legend-note" value="从上到下：产研测 → AI 工具 → LLMAPI 网关 → LLM 渠道 → 知识库（端到端）" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="75" y="1443" width="430" height="16" as="geometry" />
         </mxCell>
 

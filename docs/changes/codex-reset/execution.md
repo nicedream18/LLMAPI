@@ -6,7 +6,7 @@
 
 ## 架构结论
 
-当前实现符合 WaLiAPI 的分层边界：
+当前实现符合 LLMAPI 的分层边界：
 
 ```text
 React Auth 页面

@@ -1,7 +1,7 @@
 # 执行记录
 
 ## result
-IMPLEMENTED — 已构建 release 并安装到 `/Applications/WaLiAPI.app`，真实 Codex 多轮验证通过。
+IMPLEMENTED — 已构建 release 并安装到 `/Applications/LLMAPI.app`，真实 Codex 多轮验证通过。
 
 ## changed files
 
@@ -24,7 +24,7 @@ IMPLEMENTED — 已构建 release 并安装到 `/Applications/WaLiAPI.app`，真
 - `./node_modules/.bin/tauri build --no-bundle`（8 分 08 秒）→ 安装前校验二进制
   内含前端资源（`index-CIGcmKCe.js` 命中 1 次），再替换 `.app` 内二进制、
   adhoc 重签名并重启。
-- 安装后以用户真实配置（默认 provider = waliapi，`model=grok-4.7`）直连 8777
+- 安装后以用户真实配置（默认 provider = llmapi，`model=grok-4.7`）直连 8777
   再跑三轮 `exec`/`resume` → 全部成功（ok / done / finished）。
 - 网关 `/health` 正常，进程 PID 67327（00:05:41 启动）。
 
@@ -44,9 +44,9 @@ IMPLEMENTED — 已构建 release 并安装到 `/Applications/WaLiAPI.app`，真
 - 剥离 encrypted reasoning 后，模型每轮重新推理，跨轮不携带加密推理上下文
   （明文 summary 仍保留）。这是为绕开上游限制付出的代价。
 - 上游拒绝自身 blob 的确切机制未定位（服务端状态时效或绑定关系），本次为规避式修复。
-- `.app` 内的 `waliapi-web`（headless 二进制）仍未包含本次改动（缺 `web/dist`，
+- `.app` 内的 `llmapi-web`（headless 二进制）仍未包含本次改动（缺 `web/dist`，
   需要时可单独构建）。
-- 旧版本二进制备份仍在 `/Applications/WaLiAPI.app/Contents/MacOS/waliapi.bak-20260922-231708`。
+- 旧版本二进制备份仍在 `/Applications/LLMAPI.app/Contents/MacOS/llmapi.bak-20260922-231708`。
 
 ## security
 未提交任何 token / secret；抓包与数据副本仅本地使用，验证后已清理。

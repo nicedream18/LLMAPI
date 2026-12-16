@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="public/logo.png" width="104" alt="WaLiAPI"/>
+<img src="public/logo.png" width="104" alt="LLMAPI"/>
 
-# LLMAPi Course
+# LLMAPI
 
-如需使用 Antigravity 登录，请在启动前设置环境变量 `WALIAPI_ANTIGRAVITY_CLIENT_ID`。若客户端要求密钥，请同时设置 `WALIAPI_ANTIGRAVITY_CLIENT_SECRET`。请勿提交凭据。
+如需使用 Antigravity 登录，请在启动前设置环境变量 `LLMAPI_ANTIGRAVITY_CLIENT_ID`。若客户端要求密钥，请同时设置 `LLMAPI_ANTIGRAVITY_CLIENT_SECRET`。请勿提交凭据。
 
-本项目基于 [WaLiAPI](https://github.com/fuzhengwei/WaLiAPI) v0.4.5，采用 MIT 许可证。下文的发行包与镜像来自上游。请从本仓库源码构建 LLMAPi 桌面版。
+本项目基于 [xiaofuge 的上游项目](https://api.github.com/repositories/1304471702) v0.4.5，遵循 MIT 许可证。
 
 ### 本地 LLM API 网关 · 多协议接入 · 知识库 RAG · MCP 工具服务
 
@@ -28,9 +28,9 @@
 
 ---
 
-## 🧭 30 秒看懂 WaLiAPI
+## 🧭 30 秒看懂 LLMAPI
 
-下面这张图描述了 WaLiAPI 的完整工作流：左侧是发出请求的 AI 应用，中间是 WaLiAPI 网关的处理链路（含内置的 RAG 知识库与 LLM-Wiki 知识引擎），右侧是你配置的三类上游渠道——**API 渠道**（Key 接入）、**免费渠道**（免 Key / 免费层）与**账号渠道**（OAuth 登录的 Auth 账号）。
+下面这张图描述了 LLMAPI 的完整工作流：左侧是发出请求的 AI 应用，中间是 LLMAPI 网关的处理链路（含内置的 RAG 知识库与 LLM-Wiki 知识引擎），右侧是你配置的三类上游渠道——**API 渠道**（Key 接入）、**免费渠道**（免 Key / 免费层）与**账号渠道**（OAuth 登录的 Auth 账号）。
 
 ```mermaid
 flowchart LR
@@ -44,7 +44,7 @@ flowchart LR
         A6["ChatBox / NextChat"]
     end
 
-    subgraph Gateway["🛡️ WaLiAPI 本地网关  127.0.0.1:8777"]
+    subgraph Gateway["🛡️ LLMAPI 本地网关  127.0.0.1:8777"]
         direction TB
         B["① 多协议接入<br/>OpenAI Chat · Responses · Anthropic"]
         C["② 安全审计<br/>敏感信息扫描 · 脱敏 / 阻断"]
@@ -67,7 +67,7 @@ flowchart LR
         F3["👤 账号渠道（OAuth 登录）<br/>Codex · Kimi · Antigravity<br/>Qoder · WorkBuddy · Grok"]
     end
 
-    Clients -- "统一密钥<br/>sk-waliapi-*" --> B
+    Clients -- "统一密钥<br/>sk-llmapi-*" --> B
     E -- "HTTPS 转发" --> Channels
     Clients -. "MCP /mcp · REST /api/kb<br/>RAG 检索 · Wiki 问答" .-> Knowledge
     Knowledge -. "Embedding / 问答模型<br/>走网关调度" .-> D
@@ -78,11 +78,11 @@ flowchart LR
     style Channels fill:#f0fdf4,stroke:#34a853,color:#1a4a2c
 ```
 
-**一句话总结**：所有下游 AI 应用都指向 WaLiAPI —— 它完成协议翻译、安全审计、负载均衡与日志审计，再把请求转发给你配置的 API 渠道、免费渠道或账号渠道；某个渠道额度用尽或故障时自动切换到下一个，AI 工具全程无感。网关内置 RAG 知识库与 LLM-Wiki 知识引擎，Agent 可通过 MCP / REST 直接检索私有知识，知识服务的模型调用同样走渠道调度与审计。
+**一句话总结**：所有下游 AI 应用都指向 LLMAPI —— 它完成协议翻译、安全审计、负载均衡与日志审计，再把请求转发给你配置的 API 渠道、免费渠道或账号渠道；某个渠道额度用尽或故障时自动切换到下一个，AI 工具全程无感。网关内置 RAG 知识库与 LLM-Wiki 知识引擎，Agent 可通过 MCP / REST 直接检索私有知识，知识服务的模型调用同样走渠道调度与审计。
 
 ## 🎁 免费渠道开箱即用
 
-不花一分钱也能跑起来。WaLiAPI 提供两类免费渠道：
+不花一分钱也能跑起来。LLMAPI 提供两类免费渠道：
 
 **1. 免 Key 内置渠道（零配置）**
 
@@ -117,7 +117,7 @@ flowchart LR
 
 > 💡 免费渠道额度与速率各有约束，超额时上游返回 429，网关会自动切换到下一个可用渠道。此外，通过「Auth 账号」OAuth 登录的账号渠道（如 Antigravity、Codex、Kimi、Qoder）也可使用账号自带额度，部分供应商提供免费或订阅内额度。
 
-## 🌟 为什么选择 WaLiAPI
+## 🌟 为什么选择 LLMAPI
 
 - **🔌 多协议统一入口** —— 下游可以用 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 三种协议接入，网关内部完成双向转换，上游渠道无感知。Claude Code 可以跑 DeepSeek，Codex 可以跑 Kimi，一切由你编排。
 - **⚖️ 不浪费每一分额度** —— 渠道按优先级 + 权重负载均衡，单渠道支持多 API Key 加权轮询；额度用尽、渠道故障自动切换下一个候选，额度可直观查看（如 Antigravity 各模型剩余额度与重置时间）。
@@ -128,7 +128,6 @@ flowchart LR
 > 💡 推荐配合 WaLiCode 编码使用：[https://walicode.xiaofuge.cn](https://walicode.xiaofuge.cn/)
 
 - Github：[https://github.com/nicedream18/LLMAPI](https://github.com/nicedream18/LLMAPI)
-- Gitcode：[https://gitcode.com/fuzhengwei/WaLiAPI](https://gitcode.com/fuzhengwei/WaLiAPI)
 
 ---
 
@@ -150,45 +149,38 @@ flowchart LR
 
 ## 🚀 快速开始
 
-WaLiAPI 提供两种部署方式：**桌面端安装**（适合个人开发者在本地使用）和 **Docker 部署**（适合团队或云服务器长期运行）。
+LLMAPI 提供两种部署方式：**桌面端安装**（适合个人开发者在本地使用）和 **Docker 部署**（适合团队或云服务器长期运行）。
 
 ### 方式一：桌面端安装（推荐个人使用）
 
 #### 1. 下载安装包
 
-从 GitHub Releases 或网盘下载对应平台安装包：
+[LLMAPI · macOS Apple Silicon (.dmg)](https://github.com/nicedream18/LLMAPI/releases/latest)
 
-- GitHub: [https://github.com/fuzhengwei/WaLiAPI/releases](https://github.com/fuzhengwei/WaLiAPI/releases)
-- 网盘: [https://drive.weixin.qq.com/s?k=ACMA4AfQABU4S23jg8#/](https://drive.weixin.qq.com/s?k=ACMA4AfQABU4S23jg8#/)
-
-| 平台 | 格式 | 架构 |
-|:---|:---|:---|
-| macOS | `.dmg` | ARM64 (Apple Silicon) |
-| Windows | `.msi` / `.exe` | x64 |
-| Linux | `.deb` / `.AppImage` | x64 |
+打开磁盘映像，将 LLMAPI 拖入「应用程序」。本版采用临时签名，未经 Apple 公证。旧版数据不会自动迁移。
 
 #### 2. 配置渠道
 
-打开 WaLiAPI →「渠道管理」→「新建渠道」→ 填写名称、Base URL、API Key、支持的模型 → 保存。
+打开 LLMAPI →「渠道管理」→「新建渠道」→ 填写名称、Base URL、API Key、支持的模型 → 保存。
 
 使用 Antigravity OAuth 时，在「Auth 账号」登录后可查看各模型的已用、剩余额度和上游返回的重置时间；点击「刷新额度」可立即更新。额度百分比来自 Antigravity 模型目录的 `remainingFraction`，不代表具体 Token 数量。
 
 #### 3. 创建密钥
 
-「API 密钥」→「新建密钥」→ 生成 `sk-waliapi-*` 格式的本地访问令牌。
+「API 密钥」→「新建密钥」→ 生成 `sk-llmapi-*` 格式的本地访问令牌。
 
 #### 4. 下游接入
 
 在 ChatBox / NextChat / OpenAI SDK / WaLiCode 中配置：
 
 - **Base URL**: `http://127.0.0.1:8777/v1`
-- **API Key**: 创建的 `sk-waliapi-...` 密钥
+- **API Key**: 创建的 `sk-llmapi-...` 密钥
 
 #### 5. 应用配置（可选）
 
 在「应用配置」页面选择已安装的 AI 编程工具，一键写入网关地址和密钥，无需手动编辑配置文件。
 
-其中 Claude Code 使用的是 WaLiAPI 数据面 Bearer 网关（写入单一
+其中 Claude Code 使用的是 LLMAPI 数据面 Bearer 网关（写入单一
 `ANTHROPIC_AUTH_TOKEN`，值为所选真实密钥；不会写入 `ANTHROPIC_API_KEY`）：应用配置会增量更新
 `~/.claude/settings.json`，保留已有环境变量、权限和模型选择，并在首次写入前
 保留可恢复的原文件备份。重复应用不会覆盖该备份；点击恢复即可回到写入前的
@@ -197,41 +189,34 @@ WaLiAPI 提供两种部署方式：**桌面端安装**（适合个人开发者�
 Claude Code 的网关密钥不等于 Anthropic 账号登录状态；配置写入后请重启客户端并发送一条消息验证。
 发送失败或出现「Not logged in」应按故障排查，不能忽略。只有
 需要使用 Anthropic 账号直连时才应登录。对于 Claude Code 目录未知的非 Claude
-模型，WaLiAPI 只会在已有可信模型元数据时写入上下文窗口；没有可信窗口时保留
+模型，LLMAPI 只会在已有可信模型元数据时写入上下文窗口；没有可信窗口时保留
 Claude Code 默认值，不会把未知模型擅自声明为 1M。需要自定义窗口时，请在
 `settings.json` 中明确设置 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` 与不大于它的
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`，用户值会优先于自动兼容值。
 
 ### 方式二：Docker 部署（推荐云服务器/团队使用）
 
-WaLiAPI 提供 Docker 镜像，适合部署到 Linux 云服务器长期运行。镜像采用多阶段构建：Node/pnpm 编译前端，Rust 编译服务端二进制，运行时使用非 root 用户；SQLite 数据持久化在 `/data`。
+LLMAPI 提供 Docker 镜像，适合部署到 Linux 云服务器长期运行。镜像采用多阶段构建：Node/pnpm 编译前端，Rust 编译服务端二进制，运行时使用非 root 用户；SQLite 数据持久化在 `/data`。
 
 #### 快速启动
 
-使用 Docker Hub 镜像 `fuzhengwei/waliapi` 一键部署：
+在仓库根目录构建本地镜像。
 
 ```bash
-# 拉取镜像
-docker pull fuzhengwei/waliapi:latest
+# 构建镜像
+docker build -t llmapi:latest .
 
 # 生成管理令牌
-export WALIAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
-export WALIAPI_MCP_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_MCP_TOKEN="$(openssl rand -hex 32)"
 
 # 启动容器 
-docker run -d --name waliapi \
+docker run -d --name llmapi \
   -p 127.0.0.1:8777:8777 \
-  -v waliapi-data:/data \
-  -e WALIAPI_ADMIN_TOKEN \
-  -e WALIAPI_MCP_TOKEN \
-  fuzhengwei/waliapi:latest
-
-docker run -d --name waliapi \
-  -p 127.0.0.1:8777:8777 \
-  -v waliapi-data:/data \
-  -e WALIAPI_ADMIN_TOKEN \
-  -e WALIAPI_MCP_TOKEN \
-  registry.cn-hangzhou.aliyuncs.com/xfg-studio/waliapi:0.2.5-amd64
+  -v llmapi-data:/data \
+  -e LLMAPI_ADMIN_TOKEN \
+  -e LLMAPI_MCP_TOKEN \
+  llmapi:latest
 
 # 验证服务
  curl http://127.0.0.1:8777/health
@@ -244,8 +229,8 @@ docker run -d --name waliapi \
 ```bash
 git clone https://github.com/nicedream18/LLMAPI.git
 cd LLMAPI
-export WALIAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
-export WALIAPI_MCP_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_MCP_TOKEN="$(openssl rand -hex 32)"
 docker compose up -d --build
 curl http://127.0.0.1:8777/health
 ```
@@ -254,18 +239,18 @@ curl http://127.0.0.1:8777/health
 
 | 环境变量 | 说明 | 默认值 |
 |:---|:---|:---|
-| `WALIAPI_SERVER_HOST` | 监听地址 | `0.0.0.0`（Docker）/ `127.0.0.1`（桌面） |
-| `WALIAPI_SERVER_PORT` | 监听端口 | `8777` |
-| `WALIAPI_DATA_DIR` | 数据目录（SQLite + 知识库索引） | `/data` |
-| `WALIAPI_ADMIN_TOKEN` | KB/Wiki REST（`/api/kb`、`/api/wiki`）认证令牌（≥32 字符，Bearer） | 未配置则管理操作不可用；已授权的 API Key 可查询 RAG |
-| `WALIAPI_MCP_TOKEN` | MCP 端点认证令牌（≥32 字符，Bearer，须与 ADMIN 不同） | 未配置则管理工具 / SSE 不可用；已授权的 API Key 可通过 POST 查询 RAG |
-| `WALIAPI_PUBLIC_URL` | 公网访问地址（生成客户端配置时使用） | — |
+| `LLMAPI_SERVER_HOST` | 监听地址 | `0.0.0.0`（Docker）/ `127.0.0.1`（桌面） |
+| `LLMAPI_SERVER_PORT` | 监听端口 | `8777` |
+| `LLMAPI_DATA_DIR` | 数据目录（SQLite + 知识库索引） | `/data` |
+| `LLMAPI_ADMIN_TOKEN` | KB/Wiki REST（`/api/kb`、`/api/wiki`）认证令牌（≥32 字符，Bearer） | 未配置则管理操作不可用；已授权的 API Key 可查询 RAG |
+| `LLMAPI_MCP_TOKEN` | MCP 端点认证令牌（≥32 字符，Bearer，须与 ADMIN 不同） | 未配置则管理工具 / SSE 不可用；已授权的 API Key 可通过 POST 查询 RAG |
+| `LLMAPI_PUBLIC_URL` | 公网访问地址（生成客户端配置时使用） | — |
 
-Web 管理面板的前端静态资源已内嵌进 `waliapi-web` 二进制（rust-embed），无需单独的静态资源目录。
+Web 管理面板的前端静态资源已内嵌进 `llmapi-web` 二进制（rust-embed），无需单独的静态资源目录。
 
 #### 反向代理与 HTTPS
 
-Compose 默认只发布到宿主机 `127.0.0.1`（可用 `WALIAPI_BIND` / `WALIAPI_PORT` 变量覆盖），生产环境不要把端口直接暴露到公网。推荐使用 Caddy 或 Nginx 终止 HTTPS 后反代到 `127.0.0.1:8777`。Caddy 配置域名后会自动申请和续期证书，示例配置见 [`deploy/caddy/Caddyfile.example`](deploy/caddy/Caddyfile.example)。
+Compose 默认只发布到宿主机 `127.0.0.1`（可用 `LLMAPI_BIND` / `LLMAPI_PORT` 变量覆盖），生产环境不要把端口直接暴露到公网。推荐使用 Caddy 或 Nginx 终止 HTTPS 后反代到 `127.0.0.1:8777`。Caddy 配置域名后会自动申请和续期证书，示例配置见 [`deploy/caddy/Caddyfile.example`](deploy/caddy/Caddyfile.example)。
 
 #### 认证体系
 
@@ -273,15 +258,15 @@ Compose 默认只发布到宿主机 `127.0.0.1`（可用 `WALIAPI_BIND` / `WALIA
 
 - **Web 管理面板**：管理员用户名/密码登录会话（首次启动自动生成初始密码，存于数据目录 `INITIAL_PASSWORD` 文件）
 - **RAG 查询**：在“密钥 → 知识库查询权限”勾选允许访问的 RAG，使用同一个 API Key 调用 REST / MCP；无需设置环境变量 Token。旧 Key 默认没有知识库权限。
-- **KB/Wiki REST 管理操作**：`WALIAPI_ADMIN_TOKEN`（`Authorization: Bearer <token>`）；不接受普通 API Key。
-- **MCP**（`/mcp`）：已授权 API Key 可用无会话 HTTP POST 调用 5 个 RAG 查询工具，目标库还须开启 MCP；管理工具、Wiki 和旧版 SSE 继续使用 `WALIAPI_MCP_TOKEN`。
-- **数据面 API**（`/v1/*`）：后台创建的 `sk-waliapi-*` 密钥
+- **KB/Wiki REST 管理操作**：`LLMAPI_ADMIN_TOKEN`（`Authorization: Bearer <token>`）；不接受普通 API Key。
+- **MCP**（`/mcp`）：已授权 API Key 可用无会话 HTTP POST 调用 5 个 RAG 查询工具，目标库还须开启 MCP；管理工具、Wiki 和旧版 SSE 继续使用 `LLMAPI_MCP_TOKEN`。
+- **数据面 API**（`/v1/*`）：后台创建的 `sk-llmapi-*` 密钥
 
 ```bash
-# 将已授权的 API Key 保存到 WALIAPI_API_KEY 环境变量
-curl -H "Authorization: Bearer $WALIAPI_API_KEY" http://127.0.0.1:8777/api/kb
+# 将已授权的 API Key 保存到 LLMAPI_API_KEY 环境变量
+curl -H "Authorization: Bearer $LLMAPI_API_KEY" http://127.0.0.1:8777/api/kb
 curl http://127.0.0.1:8777/api/kb/ask \
-  -H "Authorization: Bearer $WALIAPI_API_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $LLMAPI_API_KEY" -H "Content-Type: application/json" \
   -d '{"kb_id":"你的知识库 ID","question":"你的问题","model":"已授权的生成模型"}'
 ```
 
@@ -292,23 +277,23 @@ RAG 的“服务 → MCP”页可选择已授权 Key 测试 REST / MCP 连接；
 <details>
 <summary>📦 不使用 Docker：systemd 部署</summary>
 
-先执行 `pnpm build` 和 `cargo build --release --manifest-path src-tauri/Cargo.toml --bin waliapi-web --no-default-features --features embed-web`。将 release 二进制和前端 `dist/` 放到 `/opt/waliapi/`，创建 `waliapi` 系统用户。systemd 沙箱通过 `StateDirectory=waliapi` 创建并授权固定的数据目录 `/var/lib/waliapi`；若确需改到其他目录，必须同步修改 unit 的可写路径。
+先执行 `pnpm --filter llmapi-web build` 和 `cargo build --release --manifest-path src-tauri/Cargo.toml --bin llmapi-web --no-default-features --features embed-web`。将 release 二进制和前端 `dist/` 放到 `/opt/llmapi/`，创建 `llmapi` 系统用户。systemd 沙箱通过 `StateDirectory=llmapi` 创建并授权固定的数据目录 `/var/lib/llmapi`；若确需改到其他目录，必须同步修改 unit 的可写路径。
 
 用仅 root 可读的权限安装环境文件，再填写管理员 token：
 
 ```bash
-sudo install -Dm600 deploy/systemd/waliapi.env.example /etc/waliapi/waliapi.env
-sudo chown root:root /etc/waliapi/waliapi.env
-sudoedit /etc/waliapi/waliapi.env
+sudo install -Dm600 deploy/systemd/llmapi.env.example /etc/llmapi/llmapi.env
+sudo chown root:root /etc/llmapi/llmapi.env
+sudoedit /etc/llmapi/llmapi.env
 ```
 
 然后安装服务：
 
 ```bash
-sudo install -Dm644 deploy/systemd/waliapi.service /etc/systemd/system/waliapi.service
+sudo install -Dm644 deploy/systemd/llmapi.service /etc/systemd/system/llmapi.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now waliapi
-sudo systemctl status waliapi
+sudo systemctl enable --now llmapi
+sudo systemctl status llmapi
 ```
 
 </details>
@@ -318,7 +303,7 @@ sudo systemctl status waliapi
 
 [`release-web.yml`](.github/workflows/release-web.yml) 可以直接生成两类 Linux Web 产物：
 
-- `waliapi-web-<version>-linux-x86_64.tar.gz`：包含 `waliapi-server`、`dist/`、systemd 和 Caddy 示例；每次手动运行都会保存为 Workflow Artifact。
+- `llmapi-web-<version>-linux-x86_64.tar.gz`：包含 `llmapi-server`、`dist/`、systemd 和 Caddy 示例；每次手动运行都会保存为 Workflow Artifact。
 - `ghcr.io/<owner>/<repository>:<version>`：通过 GHCR 发布的 `linux/amd64` Docker 镜像。
 
 推送 `web-v*` 标签会创建 GitHub Release、上传二进制包，并发布带版本号和 `latest` 标签的镜像：
@@ -335,7 +320,7 @@ git push origin web-v0.2.1
 #### 数据备份与运维
 
 - 保持单实例运行（SQLite 不支持多个写入实例共享同一数据目录）
-- 定期在停机窗口或使用 SQLite 一致性备份方式备份 `/data`（systemd 部署为 `/var/lib/waliapi`）
+- 定期在停机窗口或使用 SQLite 一致性备份方式备份 `/data`（systemd 部署为 `/var/lib/llmapi`）
 - 升级前保留可回滚副本
 - 管理员 token、渠道密钥和数据库备份都属于敏感数据，应限制文件权限并通过 HTTPS 传输
 
@@ -343,7 +328,7 @@ git push origin web-v0.2.1
 
 ## 🔄 工作原理
 
-WaLiAPI 作为本地网关，在下游 AI 应用和上游模型供应商之间做协议翻译、负载均衡、安全审计和日志记录。同时内置知识库引擎、Wiki 知识引擎和 MCP Server，让 AI Agent 能直接检索私有知识。
+LLMAPI 作为本地网关，在下游 AI 应用和上游模型供应商之间做协议翻译、负载均衡、安全审计和日志记录。同时内置知识库引擎、Wiki 知识引擎和 MCP Server，让 AI Agent 能直接检索私有知识。
 
 下面是完整的内部架构（含知识库 / Wiki / MCP 服务子系统）：
 
@@ -360,9 +345,9 @@ graph TD
         A6[ChatBox / NextChat]
     end
 
-    Downstream -->|"OpenAI / Anthropic / Responses 协议<br/>Authorization: Bearer sk-waliapi-*"| Gateway
+    Downstream -->|"OpenAI / Anthropic / Responses 协议<br/>Authorization: Bearer sk-llmapi-*"| Gateway
 
-    subgraph Gateway[WaLiAPI 本地网关]
+    subgraph Gateway[LLMAPI 本地网关]
         B[协议转换层<br/>OpenAI Chat · Responses · Anthropic<br/>双向转换]
         C[安全审计引擎<br/>风险扫描 · 脱敏/阻断 · 规则引擎]
         D[渠道调度器<br/>优先级+权重 · 故障切换 · 模型映射]
@@ -409,7 +394,7 @@ flowchart TD
     A[用户上传文档] --> B[文档解析器<br/>Markdown / Code / PDF / JSON / YAML]
     B --> C[tree-sitter 代码符号提取<br/>函数 / 类 / 结构体 / 接口]
     C --> D[智能分块器<br/>滑动窗口 + 重叠分块 · 符号感知]
-    D --> E[向量化引擎<br/>复用 WaLiAPI 渠道调度<br/>text-embedding]
+    D --> E[向量化引擎<br/>复用 LLMAPI 渠道调度<br/>text-embedding]
     E --> F
 
     subgraph F[存储 + 索引]
@@ -428,14 +413,14 @@ flowchart TD
 <details>
 <summary>🔗 点击展开详情</summary>
 
-WaLiAPI 内置 MCP (Model Context Protocol) Server，通过 Streamable HTTP + SSE 端点对外暴露 **29 个工具**（知识库 13 个 + Wiki 16 个），任何支持 MCP 的 AI Agent 均可接入：
+LLMAPI 内置 MCP (Model Context Protocol) Server，通过 Streamable HTTP + SSE 端点对外暴露 **29 个工具**（知识库 13 个 + Wiki 16 个），任何支持 MCP 的 AI Agent 均可接入：
 
 ```mermaid
 flowchart LR
     Agent[AI Agent<br/>Claude / OpenClaw / ...] -->|"POST /mcp<br/>JSON-RPC"| MCP
     MCP -->|"SSE Stream"| Agent
 
-    subgraph MCP[MCP Server — WaLiAPI]
+    subgraph MCP[MCP Server — LLMAPI]
         subgraph KBTools[知识库工具 ×13]
             T1[search_knowledge_base<br/>语义搜索]
             T2[ask_knowledge_base<br/>RAG 问答]
@@ -481,7 +466,7 @@ flowchart LR
 
 ### 🔑 密钥管理
 
-- 为下游应用生成 `sk-waliapi-*` 格式的本地访问密钥
+- 为下游应用生成 `sk-llmapi-*` 格式的本地访问密钥
 - 支持配额限制与启用/禁用
 - 每个密钥展示调用次数、成功率、Token 消耗、平均延迟
 
@@ -512,7 +497,7 @@ flowchart LR
 - **文档解析**：Markdown、代码文件（TS/JS/Python/Rust/Go/Java 等 20+ 语言）、PDF、JSON/YAML/CSV
 - **代码符号感知**：基于 tree-sitter 提取函数、类、结构体等符号信息，分块时保留语义边界
 - **智能分块**：滑动窗口 + 重叠分块，符号感知避免截断函数体
-- **向量化**：复用 WaLiAPI 渠道调度获取 Embedding，无需额外配置
+- **向量化**：复用 LLMAPI 渠道调度获取 Embedding，无需额外配置
 - **HNSW 向量索引**：轻量级分层导航小世界图，O(log n) 检索复杂度，适合桌面级数据量（≤100K 切片）
 - **FTS5 混合检索**：向量语义检索 + SQLite FTS5 全文检索加权融合，支持三种模式（向量 / 关键词 / 混合）
 - **RAG 问答**：检索 Top-K 片段 + 对话历史 → 网关转发至 LLM → 生成回答 + 来源引用
@@ -546,7 +531,7 @@ flowchart LR
 
 ### 🔧 应用配置
 
-- 一键将 WaLiAPI 网关地址和密钥写入 8 款 AI 编程工具的配置文件：
+- 一键将 LLMAPI 网关地址和密钥写入 8 款 AI 编程工具的配置文件：
   Claude Code、Codex CLI、Gemini CLI、Claude Desktop、OpenCode、OpenClaw、Hermes Agent、WaLiCode
 - 自动检测已安装应用，支持配置预览、写入、清除、打开配置目录
 
@@ -564,15 +549,15 @@ flowchart LR
 
 ## 🔗 多协议接入
 
-WaLiAPI 在网关层做协议翻译，入口多协议，出口统一为 OpenAI Chat Completions，上游渠道无感知。
+LLMAPI 在网关层做协议翻译，入口多协议，出口统一为 OpenAI Chat Completions，上游渠道无感知。
 
 | 协议 | 端点 | 认证方式 | 说明 |
 |:---|:---|:---|:---|
-| **OpenAI Chat Completions** | `POST /v1/chat/completions` | `Authorization: Bearer sk-waliapi-*` | 标准兼容协议，支持流式 |
-| **OpenAI Responses** | `POST /v1/responses` | `Authorization: Bearer sk-waliapi-*` | Responses API 双向转换 |
-| **Anthropic Messages** | `POST /v1/messages` | `x-api-key: sk-waliapi-*` | Anthropic 协议，自动头转换 |
-| **OpenAI Embeddings** | `POST /v1/embeddings` | `Authorization: Bearer sk-waliapi-*` | 向量嵌入，知识库复用 |
-| **模型列表** | `GET /v1/models` | `Authorization: Bearer sk-waliapi-*` | 聚合启用渠道 + Auth 账号的模型 |
+| **OpenAI Chat Completions** | `POST /v1/chat/completions` | `Authorization: Bearer sk-llmapi-*` | 标准兼容协议，支持流式 |
+| **OpenAI Responses** | `POST /v1/responses` | `Authorization: Bearer sk-llmapi-*` | Responses API 双向转换 |
+| **Anthropic Messages** | `POST /v1/messages` | `x-api-key: sk-llmapi-*` | Anthropic 协议，自动头转换 |
+| **OpenAI Embeddings** | `POST /v1/embeddings` | `Authorization: Bearer sk-llmapi-*` | 向量嵌入，知识库复用 |
+| **模型列表** | `GET /v1/models` | `Authorization: Bearer sk-llmapi-*` | 聚合启用渠道 + Auth 账号的模型 |
 | **健康检查** | `GET /health` | 无 | 服务存活探针 |
 | **MCP** | `POST /mcp` / `GET /mcp` | — | MCP Streamable HTTP + SSE |
 | **知识库 API** | `/api/kb/*` | — | 知识库 CRUD、搜索、RAG |
@@ -581,7 +566,7 @@ WaLiAPI 在网关层做协议翻译，入口多协议，出口统一为 OpenAI C
 
 ```bash
 curl http://127.0.0.1:8777/v1/chat/completions \
-  -H "Authorization: Bearer sk-waliapi-xxxx" \
+  -H "Authorization: Bearer sk-llmapi-xxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-4o",
@@ -593,7 +578,7 @@ curl http://127.0.0.1:8777/v1/chat/completions \
 
 ```bash
 curl http://127.0.0.1:8777/v1/messages \
-  -H "x-api-key: sk-waliapi-xxxx" \
+  -H "x-api-key: sk-llmapi-xxxx" \
   -H "anthropic-version: 2023-06-01" \
   -H "Content-Type: application/json" \
   -d '{
@@ -623,7 +608,7 @@ curl http://127.0.0.1:8777/v1/messages \
 ## 📁 项目结构
 
 ```
-WaLiAPI/
+LLMAPI/
 ├── src/                              # 前端源码
 │   ├── pages/
 │   │   ├── DashboardPage.tsx         # 仪表盘
@@ -746,17 +731,17 @@ WaLiAPI/
 
 ## 🛡️ 安全边界与威胁模型
 
-WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先阅读本节，并确认边界假设与你的部署环境一致。
+LLMAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先阅读本节，并确认边界假设与你的部署环境一致。
 
 **凭证与权限**：
 
 | 用途 | 凭证 | 说明 |
 |:---|:---|:---|
-| 数据面 `/v1/*` | `sk-waliapi-*` 网关密钥 | 供下游客户端调用网关 |
+| 数据面 `/v1/*` | `sk-llmapi-*` 网关密钥 | 供下游客户端调用网关 |
 | Web 管理面 | 管理员登录会话（独立于服务端 Token） | 首次启动生成随机管理员密码（stdout + 数据目录 `INITIAL_PASSWORD` 文件，首次登录成功后文件即删除）；登录失败限速（指数退避）、会话 Cookie 为 HttpOnly、改密后吊销全部旧会话 |
-| KB/Wiki 管理 REST | `WALIAPI_ADMIN_TOKEN`（≥32 字符） | 上传、修改、删除等管理操作 |
+| KB/Wiki 管理 REST | `LLMAPI_ADMIN_TOKEN`（≥32 字符） | 上传、修改、删除等管理操作 |
 | RAG REST / MCP 查询 | 已授权知识库的 API Key | MCP 仅无会话 HTTP POST，不能访问管理工具 |
-| MCP 管理工具 / Wiki / SSE | `WALIAPI_MCP_TOKEN`（≥32 字符，须与管理 token 不同） | 保留原有接入方式 |
+| MCP 管理工具 / Wiki / SSE | `LLMAPI_MCP_TOKEN`（≥32 字符，须与管理 token 不同） | 保留原有接入方式 |
 
 **明文密钥存储（知情声明）**：上游渠道密钥与网关 API Key 以**明文**存储在本地 SQLite 数据目录中——数据目录的文件系统权限就是安全边界，本项目不提供静态加密。渠道导出文件包含明文密钥（界面有明示警告），请仅在受控环境操作。网关密钥在管理界面仅显示掩码，复制等显式动作才按需取回全量。
 
@@ -764,7 +749,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 **CORS 作用域**：宽松 CORS（`Access-Control-Allow-Origin: *`）**仅**作用于数据面网关路由（API Key 鉴权的 `/v1/*`——跨域调用是网关的设计用法）。管理面、KB/Wiki REST 与 MCP 端点不附带宽松 CORS，浏览器跨域不可读取其响应；管理面另带 CSRF 防护（变更类请求要求 `X-Requested-With` 头）。
 
-**公网部署建议**：Docker 默认仅绑定 `127.0.0.1`；确需公网暴露时，由 Caddy/Nginx 终止 TLS 后反代，注入强 `WALIAPI_ADMIN_TOKEN` / `WALIAPI_MCP_TOKEN`，不要移除认证头；SQLite 不支持多实例写同一数据目录，保持单实例。
+**公网部署建议**：Docker 默认仅绑定 `127.0.0.1`；确需公网暴露时，由 Caddy/Nginx 终止 TLS 后反代，注入强 `LLMAPI_ADMIN_TOKEN` / `LLMAPI_MCP_TOKEN`，不要移除认证头；SQLite 不支持多实例写同一数据目录，保持单实例。
 
 **视觉能力路由（长期方案，#15）**：当前版本对「请求含图片块而上游渠道以 400 拒绝」的场景，在错误信息中追加**诊断提示**（该渠道疑似不支持图片），不改变路由行为（fail-open）。基于渠道能力标记（`supports_vision`）的故障转移跳过是长期方案，见 `docs/reliability-fixes-prd.md`。
 
@@ -866,8 +851,8 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 #### 其他
 
-- 🐛 **旧版 WebKit 渐变兼容修复（ADR 0002）**：修复旧版 WKWebView 上 `bg-gradient-to-*` 因 `in oklab` 语法被静默丢弃导致的渐变丢失（典型症状：「网关路由」卡片 WaLiAPI 图标空白），详见 `docs/adr/0002`
-- 📝 **README 多语言化**：主文档顶部新增「30 秒看懂 WaLiAPI」Mermaid 架构图与产品化 Hero；新增英文、日文版本（顶部可切换）；贡献者表后置至文档末尾
+- 🐛 **旧版 WebKit 渐变兼容修复（ADR 0002）**：修复旧版 WKWebView 上 `bg-gradient-to-*` 因 `in oklab` 语法被静默丢弃导致的渐变丢失（典型症状：「网关路由」卡片 LLMAPI 图标空白），详见 `docs/adr/0002`
+- 📝 **README 多语言化**：主文档顶部新增「30 秒看懂 LLMAPI」Mermaid 架构图与产品化 Hero；新增英文、日文版本（顶部可切换）；贡献者表后置至文档末尾
 - 📝 **MCP 网关规划文档**：新增 `docs/mcp-gateway-feasibility.md` 与 `docs/mcp-gateway-plan.md`
 - 🔧 **版本号统一升级至 0.4.2**（package.json / Cargo.toml / tauri.conf.json / Cargo.lock）
 
@@ -952,7 +937,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 #### Codex（PR #148，@huangkemingyyds）
 
-- ✨ **Codex client version 动态刷新**：Codex CLI 版本号不再写死（原 `0.156.1`），默认 `0.162.0`，每 6 小时从 npm registry 拉取最新版本并仅在更高时采用；支持 `WALIAPI_CODEX_CLIENT_VERSION` 环境变量覆盖；修复 ChatGPT 按 client_version 门控模型目录导致的模型缺失/过期问题
+- ✨ **Codex client version 动态刷新**：Codex CLI 版本号不再写死（原 `0.156.1`），默认 `0.162.0`，每 6 小时从 npm registry 拉取最新版本并仅在更高时采用；支持 `LLMAPI_CODEX_CLIENT_VERSION` 环境变量覆盖；修复 ChatGPT 按 client_version 门控模型目录导致的模型缺失/过期问题
 
 #### 前端（PR #144，@wuchubuzai2018）
 
@@ -1239,8 +1224,8 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 #### Codex 账号切换
 
-- ✨ **应用配置 Codex 切换账号**：应用配置页 Codex 卡片支持「切回原账号」操作，恢复配置后自动检测 `auth.json` 是否卡在 API Key 模式（`auth_mode == "apikey"` 或 `OPENAI_API_KEY` 非空且无 ChatGPT 登录态），命中时提示并支持一键重置为 ChatGPT 登录模式——原文件备份为 `~/.codex/auth.json.waliapi-backup`，重置后运行 `codex login` 重新授权
-- ✨ **配置恢复 absent 标记**：写入网关配置前检测原配置是否存在，不存在则打 `.waliapi-absent` 标记，恢复时删除写入的配置而非尝试恢复不存在的备份；且仅在「未应用」状态下备份，避免重复应用时把已改写的配置当成原始配置覆盖备份，根治「恢复原配置永远切不回去」
+- ✨ **应用配置 Codex 切换账号**：应用配置页 Codex 卡片支持「切回原账号」操作，恢复配置后自动检测 `auth.json` 是否卡在 API Key 模式（`auth_mode == "apikey"` 或 `OPENAI_API_KEY` 非空且无 ChatGPT 登录态），命中时提示并支持一键重置为 ChatGPT 登录模式——原文件备份为 `~/.codex/auth.json.llmapi-backup`，重置后运行 `codex login` 重新授权
+- ✨ **配置恢复 absent 标记**：写入网关配置前检测原配置是否存在，不存在则打 `.llmapi-absent` 标记，恢复时删除写入的配置而非尝试恢复不存在的备份；且仅在「未应用」状态下备份，避免重复应用时把已改写的配置当成原始配置覆盖备份，根治「恢复原配置永远切不回去」
 - 🔧 **Codex 配置状态文案优化**：Codex 卡片已配置状态显示「已切换到网关」，恢复按钮显示「切回原账号」并附 tooltip 说明 `auth.json` 不被改动
 
 #### 流式稳定性
@@ -1298,7 +1283,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 - 🐛 **Responses API 流式内容累积修复**：Anthropic 事件分支的无条件 `continue` 导致 Responses 流式事件累积代码不可达，流式 Responses 请求的响应内容从未被记录；重构为 Anthropic / Responses 统一 match 分发，并补上 `response.function_call_arguments.delta` 工具调用参数累积
 - 🐛 **pdfium macOS 打包路径修复**：`bundle.resources` 的 glob 前缀使 pdfium 被打入 `Contents/Resources/resources/pdfium/`，运行时仅搜索 `Contents/Resources/pdfium/` 导致 `OCR_RENDER_FAILED`，补上该落点，不改打包与签名（PR #56）
-- 🐛 **Wiki Unicode 文本进程崩溃修复**：`ingest_wiki_source` / `search_wiki` 在 Unicode 文本上按字节下标切片触发 `core::str::slice_error_fail` panic，release `panic=abort` 配置下导致整个 WaLiAPI 进程退出；新增 `utils/text.rs` 字符边界安全切片工具，覆盖 wiki ingest / repository / security scanner 路径（PR #58）
+- 🐛 **Wiki Unicode 文本进程崩溃修复**：`ingest_wiki_source` / `search_wiki` 在 Unicode 文本上按字节下标切片触发 `core::str::slice_error_fail` panic，release `panic=abort` 配置下导致整个 LLMAPI 进程退出；新增 `utils/text.rs` 字符边界安全切片工具，覆盖 wiki ingest / repository / security scanner 路径（PR #58）
 
 #### 其他
 
@@ -1376,9 +1361,9 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 #### Web 管理面板（Docker / headless 部署）
 
-- ✨ **Linux headless 服务器部署**：新增 `waliapi-web` 二进制（无桌面窗口），支持 Docker 和 systemd 两种部署方式，适合放在 Linux 服务器上长期运行
+- ✨ **Linux headless 服务器部署**：新增 `llmapi-web` 二进制（无桌面窗口），支持 Docker 和 systemd 两种部署方式，适合放在 Linux 服务器上长期运行
 - ✨ **Web 管理面板**：浏览器访问完整管理界面，与桌面版业务能力一致——仪表盘、渠道管理、密钥管理、日志审计、安全规则、知识库、Wiki、MCP、导入导出、应用配置等
-- ✨ **多阶段 Docker 构建**：Node/pnpm 编译前端 → Rust 编译 `waliapi-server` → 运行时使用非 root 用户，SQLite 数据持久化到 `/data`
+- ✨ **多阶段 Docker 构建**：Node/pnpm 编译前端 → Rust 编译 `llmapi-server` → 运行时使用非 root 用户，SQLite 数据持久化到 `/data`
 - ✨ **GitHub Actions 发布**：推送 `web-v*` 标签自动创建 Release、上传二进制包、发布 Docker 镜像到 GHCR
 - ✨ **systemd 部署支持**：提供 systemd unit 文件和环境变量配置示例，适合不用 Docker 的场景
 - ✨ **Web 管理面板用户设置**：支持修改管理员用户名和密码
@@ -1389,7 +1374,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 - 🐛 **`api.ts` 绕过 runtime 适配层**：`api.ts` 直接用 `@tauri-apps/api/core` 的 `invoke`，浏览器环境无 Tauri IPC 全部失败，改为统一走 `runtime.ts` 适配层
 - 🐛 **`runtime.ts` 请求路径和格式不匹配后端**：修正 fetch 路径、body 字段名、响应解析逻辑、补齐 CSRF 头、SSE 路径同步修正
-- 🐛 **`default-run` 缺失导致 `cargo run` 报错**：补上 `default-run = "waliapi"`
+- 🐛 **`default-run` 缺失导致 `cargo run` 报错**：补上 `default-run = "llmapi"`
 
 #### 流式请求超时修复（502 问题）
 
@@ -1684,7 +1669,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 ## 👥 贡献者
 
-> WaLiAPI 由一个热情的开源社区共同构建。感谢以下开发者的代码贡献（按贡献量排序）。
+> LLMAPI 由一个热情的开源社区共同构建。感谢以下开发者的代码贡献（按贡献量排序）。
 
 <div align="center">
 
@@ -1694,7 +1679,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 | ⚡ | **xian** | [@zsxink](https://github.com/zsxink) | 140 | `+97,192 / -24,477` | Anthropic Messages 协议兼容 · 渠道协议重构（T01-T14）· codec 加固 · SSRF 防护 · SSE 帧重组 · models 接口 · Kimi Code Auth · protocol 模块结构化重构 · Auth 多格式导入 |
 | 🛠 | **chyuan** | [@chyuan-cuihongyuan](https://github.com/chyuan-cuihongyuan) | 56 | `+11,881 / -1,729` | 统一上游重试判定决策函数与真值表测试 · 渠道健康探测与候选排序 · 语义缓存 · 流式内容持久化与断线续传 · X-Request-Id / OTLP 可观测性 · 知识库增量索引、查询改写与混合检索 · 配额强化 · 401/403 下游脱敏 · StepFun 渠道预设接入（PR #127） |
 | 🚀 | **GululuCopa** | [@GululuCopa](https://github.com/GululuCopa) | 24 | `+13,087 / -475` | Grok OAuth 登录（PR #122）· Antigravity OAuth Gemini 登录（PR #121）与 v0.3.6 修复（PR #128）· Grok 与 Antigravity namespace 工具兼容修复 · 网关客户端适配（流式出站无总超时、Grok 工具白名单与加密推理约束对齐、采样字段兼容、OpenCode/OpenClaw/Hermes 配置生成修正，PR #135）· codec 响应格式与防护修复（response_format 映射、safeguards fail-open、Gemini JSON Schema / Gemini 3 工具签名兼容、function_call fc_ 前缀修复，PR #136） |
-| 🐳 | **Fla1337** | [@Fla1337](https://github.com/Fla1337) | 15 | `+4,978 / -1,143` | Web 管理面板 · Docker / headless 部署 · waliapi-web 二进制 · 多阶段镜像构建 · Web 管理面板用户设置 |
+| 🐳 | **Fla1337** | [@Fla1337](https://github.com/Fla1337) | 15 | `+4,978 / -1,143` | Web 管理面板 · Docker / headless 部署 · llmapi-web 二进制 · 多阶段镜像构建 · Web 管理面板用户设置 |
 | 🔧 | **mw** | [@maowei0427](https://github.com/maowei0427) | 11 | `+1,296 / -246` | 日志响应内容记录 · Trace ID 追踪 · 详情页体验优化 · 知识库 embedding 批次配置 · WorkBuddy 响应数据兼容性处理（PR #168，v0.4.5） |
 | 🔧 | **Nelson** | [@Zhengmingming1](https://github.com/Zhengmingming1) | 30 | `+22,688 / -3,833` | 知识库扫描版 PDF VLM OCR（方案A）· 中文 PDF 与检索修复 · 知识库访问授权与连接检查 · RAG 检索回归修复（管理搜索模式/权重、失败重导、索引落后回退、向量校验）· Token 配额标签澄清 · 修复 Claude 渠道协议适配 · pdfium macOS 打包路径修复 · Embeddings 配置补齐与 RAG 链路诊断（内部 Embedding 统一网关路由、分阶段诊断、API Key 健康检测，PR #140）· RAG 健康检测按 API Key 选择回答模型（PR #152）· 通用 RAG 质量优化、PDF 解析补全与 SQLite 并发写入修复（PR #153）· 知识库 Embedding 批次索引重复恢复（PR #158） |
 | 🐞 | **xerina** | [@jiangnuonnuo](https://github.com/jiangnuonnuo) | 9 | `+1,801 / -666` | Wiki Unicode 文本切片 panic 进程崩溃修复 · 新增字符边界安全切片工具（utils/text.rs）· RAG/Wiki 设置保存后状态未即时更新修复（PR #60）· Codex 账号重置卡与手动重置额度、重置操作流水记录（PR #149）|
@@ -1721,7 +1706,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 
 ### ✅ 你可以
 
-- **商业使用**：可将 WaLiAPI 用于商业项目、企业内部工具或 SaaS 服务，无需支付授权费用
+- **商业使用**：可将 LLMAPI 用于商业项目、企业内部工具或 SaaS 服务，无需支付授权费用
 - **个人使用**：个人开发者可免费下载、安装和使用
 - **二次开发**：可基于本项目进行修改、扩展和定制，满足业务需求
 - **分发与部署**：可在组织内部或向客户分发部署
@@ -1732,7 +1717,7 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 - 保留原始版权声明和许可证声明
 - 二次开发后的衍生项目建议开源回馈社区
 - 本项目不提供任何形式的担保，使用风险自负
-- 如将 WaLiAPI 作为商业产品的一部分分发，建议在产品文档中注明基于 WaLiAPI 构建
+- 如将 LLMAPI 作为商业产品的一部分分发，建议在产品文档中注明基于 LLMAPI 构建
 
 ### 💡 常见场景
 
@@ -1748,5 +1733,5 @@ WaLiAPI 定位为**本地 / 内网优先**的 LLM 网关。公网部署前请先
 ---
 
 <div align="center">
-  <sub>Built with ❤️ by the WaLiAPI community</sub>
+  <sub>Built with ❤️ by the LLMAPI community</sub>
 </div>

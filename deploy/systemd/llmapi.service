@@ -1,17 +1,17 @@
 [Unit]
-Description=WaLiAPI web server
+Description=LLMAPI web server
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=waliapi
-Group=waliapi
-WorkingDirectory=/opt/waliapi
-EnvironmentFile=/etc/waliapi/waliapi.env
-StateDirectory=waliapi
+User=llmapi
+Group=llmapi
+WorkingDirectory=/opt/llmapi
+EnvironmentFile=/etc/llmapi/llmapi.env
+StateDirectory=llmapi
 StateDirectoryMode=0750
-ExecStart=/opt/waliapi/waliapi-server
+ExecStart=/opt/llmapi/llmapi-server
 Restart=on-failure
 RestartSec=5s
 NoNewPrivileges=true

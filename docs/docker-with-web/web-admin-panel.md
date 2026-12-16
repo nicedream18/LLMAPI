@@ -1,6 +1,6 @@
-# WaLiAPI Web 管理面板
+# LLMAPI Web 管理面板
 
-Docker 部署为纯 Web 形态：独立 headless 二进制 `waliapi-web`（无桌面窗口、无显示服务器），内嵌管理面板，浏览器直接访问。页面与桌面端 1:1 一致（复用同一套 React 源码）。
+Docker 部署为纯 Web 形态：独立 headless 二进制 `llmapi-web`（无桌面窗口、无显示服务器），内嵌管理面板，浏览器直接访问。页面与桌面端 1:1 一致（复用同一套 React 源码）。
 
 ## 架构
 
@@ -9,9 +9,9 @@ Docker 部署为纯 Web 形态：独立 headless 二进制 `waliapi-web`（无�
   │ HTTPS
   ▼
 nginx (docker-compose, :8443)
-  │ /* → waliapi:8777
+  │ /* → llmapi:8777
   ▼
-waliapi-web（headless 进程, :8777）
+llmapi-web（headless 进程, :8777）
   ├─ /v1/*              LLM 网关协议（API Key 鉴权，宽松 CORS）
   ├─ /api/kb/* /api/wiki/* /mcp   知识库 / Wiki / MCP
   ├─ /admin/api/*       管理 REST API（会话鉴权 + CSRF 防护，无 CORS 放行）
@@ -21,51 +21,51 @@ waliapi-web（headless 进程, :8777）
   └─ /*                 rust-embed 内嵌的 Web 静态资源（SPA fallback）
 ```
 
-- 双二进制：`waliapi`（桌面端，Tauri 窗口）与 `waliapi-web`（headless 服务，`waliapi-web start`），共享同一套业务代码。
+- 双二进制：`llmapi`（桌面端，Tauri 窗口）与 `llmapi-web`（headless 服务，`llmapi-web start`），共享同一套业务代码。
 - 前端：`web/` 是 pnpm workspace 子包，通过 vite alias 复用 `src/` 全部页面组件，仅把 `@tauri-apps/api/*` 替换为 HTTP fetch / EventSource 实现。
 - 后端：`/admin/api/invoke` 按命令名直接分发到现有 commands 函数，桌面端与 Web 端共用同一套业务逻辑。
-- 认证：SQLite `admin_users` 表 + argon2id 密码哈希；会话为内存 Bearer token（7 天），同时写 `waliapi_admin_token` Cookie 供 SSE 使用；进程重启会话失效。
+- 认证：SQLite `admin_users` 表 + argon2id 密码哈希；会话为内存 Bearer token（7 天），同时写 `llmapi_admin_token` Cookie 供 SSE 使用；进程重启会话失效。
 
 ## 启动方式
 
 ### 桌面版（自动启动服务 + 桌面窗口，不含 Web 管理面板）
 
 ```bash
-waliapi        # 桌面窗口；启动时自动拉起内嵌后端服务（网关 + /admin/api）
+llmapi        # 桌面窗口；启动时自动拉起内嵌后端服务（网关 + /admin/api）
 ```
 
-桌面版包含桌面前端 + 后端服务，启动即自动运行。**Web 管理面板 SPA 不随桌面版提供**（桌面构建不含 `embed-web`，浏览器访问桌面实例的 `/` 返回 404）；如需浏览器管理，请使用 `waliapi-web` 或 Docker。
+桌面版包含桌面前端 + 后端服务，启动即自动运行。**Web 管理面板 SPA 不随桌面版提供**（桌面构建不含 `embed-web`，浏览器访问桌面实例的 `/` 返回 404）；如需浏览器管理，请使用 `llmapi-web` 或 Docker。
 
 ### 独立 Web 服务（headless）
 
 ```bash
-waliapi-web                                    # 直接启动（无需子命令）
-waliapi-web start [--host 0.0.0.0] [--port 8777] [--data-dir /data]
+llmapi-web                                    # 直接启动（无需子命令）
+llmapi-web start [--host 0.0.0.0] [--port 8777] [--data-dir /data]
 ```
 
-环境变量等价物：`WALIAPI_SERVER_HOST` / `WALIAPI_SERVER_PORT` / `WALIAPI_DATA_DIR`。
-数据目录缺省解析：`--data-dir` > `WALIAPI_DATA_DIR` > `$XDG_DATA_HOME/waliapi.xiaofuge.cn` > 平台应用数据目录（与桌面端一致，数据互通）。
+环境变量等价物：`LLMAPI_SERVER_HOST` / `LLMAPI_SERVER_PORT` / `LLMAPI_DATA_DIR`。
+数据目录缺省解析：`--data-dir` > `LLMAPI_DATA_DIR` > `$XDG_DATA_HOME/com.nicedream18.llmapi` > 平台应用数据目录（与桌面端一致，数据互通）。
 
 ### Docker（默认启动 Web 服务）
 
-镜像内只含 `waliapi-web`（`ENTRYPOINT ["waliapi-web"] CMD ["start"]`），`docker run` 无需任何参数即启动完整服务（后端 + Web 管理面板），不含桌面前端与显示服务器。访问 `http://localhost:8777`。
+镜像内只含 `llmapi-web`（`ENTRYPOINT ["llmapi-web"] CMD ["start"]`），`docker run` 无需任何参数即启动完整服务（后端 + Web 管理面板），不含桌面前端与显示服务器。访问 `http://localhost:8777`。
 
 ```bash
-docker build -t waliapi:local .
-docker run -d -p 8777:8777 -v waliapi-data:/data --name waliapi waliapi:local
+docker build -t llmapi:local .
+docker run -d -p 8777:8777 -v llmapi-data:/data --name llmapi llmapi:local
 ```
 
 #### 构建参考（阿里源加速）
 
 ```bash
-docker build --build-arg NODE_IMAGE=docker.m.daocloud.io/library/node:22-bookworm --build-arg RUNTIME_IMAGE=docker.m.daocloud.io/library/debian:bookworm-slim --build-arg DEBIAN_MIRROR=http://mirrors.aliyun.com/debian --build-arg DEBIAN_SECURITY_MIRROR=http://mirrors.aliyun.com/debian-security -t waliapi:local .
+docker build --build-arg NODE_IMAGE=docker.m.daocloud.io/library/node:22-bookworm --build-arg RUNTIME_IMAGE=docker.m.daocloud.io/library/debian:bookworm-slim --build-arg DEBIAN_MIRROR=http://mirrors.aliyun.com/debian --build-arg DEBIAN_SECURITY_MIRROR=http://mirrors.aliyun.com/debian-security -t llmapi:local .
 ```
 
 #### 镜像导出 / 导入（离线分发）
 
 ```bash
-docker save waliapi:local -o waliapi.tar
-docker load -i waliapi.tar
+docker save llmapi:local -o llmapi.tar
+docker load -i llmapi.tar
 ```
 
 #### docker-compose（HTTPS 反代）参考
@@ -76,18 +76,18 @@ docker load -i waliapi.tar
 
 ```yaml
 services:
-  waliapi:
-    image: waliapi:local
+  llmapi:
+    image: llmapi:local
     restart: unless-stopped
     environment:
-      WALIAPI_SERVER_HOST: 0.0.0.0
-      WALIAPI_SERVER_PORT: 8777
+      LLMAPI_SERVER_HOST: 0.0.0.0
+      LLMAPI_SERVER_PORT: 8777
       XDG_DATA_HOME: /data
       TZ: Asia/Shanghai
     ports:
       - "8777:8777"
     volumes:
-      - waliapi-data:/data
+      - llmapi-data:/data
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8777/health >/dev/null"]
       interval: 30s
@@ -99,7 +99,7 @@ services:
     image: nginx:1.27-alpine
     restart: unless-stopped
     depends_on:
-      waliapi:
+      llmapi:
         condition: service_healthy
     ports:
       - "8443:443"
@@ -109,10 +109,10 @@ services:
 
 networks:
   default:
-    name: waliapi_network
+    name: llmapi_network
 
 volumes:
-  waliapi-data:
+  llmapi-data:
 ```
 
 `nginx.conf`（`/admin/api/` 已关闭代理缓冲以支持 SSE 事件桥；按实际域名修改 `server_name`）：
@@ -123,8 +123,8 @@ map $http_upgrade $connection_upgrade {
     '' close;
 }
 
-upstream waliapi_api {
-    server waliapi:8777;
+upstream llmapi_api {
+    server llmapi:8777;
     keepalive 32;
 }
 
@@ -144,7 +144,7 @@ server {
     proxy_send_timeout 3600s;
 
     location ^~ /v1/ {
-        proxy_pass http://waliapi_api;
+        proxy_pass http://llmapi_api;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -155,7 +155,7 @@ server {
     }
 
     location = /health {
-        proxy_pass http://waliapi_api;
+        proxy_pass http://llmapi_api;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -166,7 +166,7 @@ server {
     }
 
     location ^~ /mcp {
-        proxy_pass http://waliapi_api;
+        proxy_pass http://llmapi_api;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -177,7 +177,7 @@ server {
     }
 
     location ^~ /admin/api/ {
-        proxy_pass http://waliapi_api;
+        proxy_pass http://llmapi_api;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -191,7 +191,7 @@ server {
     }
 
     location / {
-        proxy_pass http://waliapi_api;
+        proxy_pass http://llmapi_api;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -208,7 +208,7 @@ server {
 ```bash
 docker compose up -d                  # 启动
 docker compose up -d --force-recreate # 强制重建
-docker compose logs -f waliapi nginx  # 跟踪日志
+docker compose logs -f llmapi nginx  # 跟踪日志
 docker compose down                   # 停止并移除
 ```
 
@@ -220,7 +220,7 @@ docker compose down                   # 停止并移除
 
 #### 备注：
 
-- 管理面板随 API 同源开放，无独立 UI 端口；首次登录的临时密码见 `docker logs waliapi` 或容器内 `/data/waliapi.xiaofuge.cn/INITIAL_PASSWORD`。
+- 管理面板随 API 同源开放，无独立 UI 端口；首次登录的临时密码见 `docker logs llmapi` 或容器内 `/data/com.nicedream18.llmapi/INITIAL_PASSWORD`。
 - 如果 `443` 端口已被占用，先改宿主端口映射，再同步调整穿透配置。
 
 ## 安全模型
@@ -233,7 +233,7 @@ docker compose down                   # 停止并移除
 ## 数据一致性与部署约束
 
 - 同一实例的桌面端与浏览器访问的是**同一个内嵌服务**（同一 AppState/SQLite 连接池），数据实时一致；Web 端独有的 KB/Wiki 进度事件经 SSE 桥推送。
-- **单写入者约束**：一个数据目录（SQLite 文件）同一时刻只允许一个进程运行（桌面版或 waliapi-web 二选一）。多进程同时写同一 SQLite 文件会导致锁竞争与数据损坏。
+- **单写入者约束**：一个数据目录（SQLite 文件）同一时刻只允许一个进程运行（桌面版或 llmapi-web 二选一）。多进程同时写同一 SQLite 文件会导致锁竞争与数据损坏。
 - **多人/多副本部署**：SQLite 单写入者模型不支持多副本横向扩展；如需多人并发/多副本，建议后续引入 PostgreSQL 作为外部存储（当前版本未提供，属路线图项）。
 
 ## 与桌面版的差异
@@ -253,7 +253,7 @@ docker compose down                   # 停止并移除
 ```bash
 # 终端 1：headless 后端（内嵌已构建的 web/dist）
 cd web && pnpm build && cd ..
-cargo run --manifest-path src-tauri/Cargo.toml --bin waliapi-web --no-default-features --features embed-web -- start
+cargo run --manifest-path src-tauri/Cargo.toml --bin llmapi-web --no-default-features --features embed-web -- start
 
 # 终端 2：web dev server（代理 /admin/api、/api、/v1、/mcp 到 8777）
 cd web && pnpm dev
@@ -263,7 +263,7 @@ cd web && pnpm dev
 
 ## 故障排查
 
-- **无法登录 / 忘记密码**：`docker exec -it waliapi sqlite3 /data/waliapi.xiaofuge.cn/waliapi.db "DELETE FROM admin_users;"`，重启容器后重新生成临时密码。
+- **无法登录 / 忘记密码**：`docker exec -it llmapi sqlite3 /data/com.nicedream18.llmapi/llmapi.db "DELETE FROM admin_users;"`，重启容器后重新生成临时密码。
 - **SSE 进度不更新**：确认经 nginx 访问；上方 nginx 配置已对 `/admin/api/` 关闭缓冲。浏览器直连 8777 时无此问题。
 - **静态资源 404 / 白屏**：镜像是用 `--features embed-web` 构建的；本地 `cargo run` 需先 `cd web && pnpm build` 生成 `web/dist`，否则 `/` 返回 404。
 - **会话频繁失效**：会话存于内存，进程重启后需重新登录，属预期行为。

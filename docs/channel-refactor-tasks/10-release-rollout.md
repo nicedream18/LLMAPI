@@ -37,7 +37,7 @@
 | 5 | 开启 Ollama native | `ollama_native=true` | 原生 `/api/chat` 进入 RoutePlan；`flag_ollama_native_off_blocks_ollama` 证明关闭即 503 |
 | 6 | UI 对全部用户开放新建入口 | 全部开启 | 渠道列表双标签、三协议自定义默认、逐端点测试 |
 
-**回滚原则**：任一步异常 → 仅关闭对应 feature flag（`settings.json` 中 `features.*`），数据库无需破坏性回滚。回滚旧二进制前备份 SQLite（`waliapi.db`）并导出 v2 备份。旧二进制对新增列按 `type/base_url` 兼容读取；新组合（如 Anthropic/DeepSeek）在旧版仅保证 legacy alias 的基本能力。
+**回滚原则**：任一步异常 → 仅关闭对应 feature flag（`settings.json` 中 `features.*`），数据库无需破坏性回滚。回滚旧二进制前备份 SQLite（`llmapi.db`）并导出 v2 备份。旧二进制对新增列按 `type/base_url` 兼容读取；新组合（如 Anthropic/DeepSeek）在旧版仅保证 legacy alias 的基本能力。
 
 ## 4. 监控指标（灰度期观察）
 

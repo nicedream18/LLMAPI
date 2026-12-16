@@ -39,13 +39,13 @@
 - `pnpm build`：通过；仅有既有 Vite 动态/静态 import 和 chunk size warning。
 - `pnpm tauri build`：Rust release 编译成功（10m13s），成功生成 `.app`、`.dmg` 和 updater 压缩包；随后因未配置 `TAURI_SIGNING_PRIVATE_KEY` 在 updater 发布签名阶段返回非零。
 - 本地测试用 `.app` 已执行 ad-hoc 签名；`codesign --verify --deep --strict` 通过。
-- 已安装到 `/Applications/WaLiAPI.app`，版本 `0.3.3`，bundle ID `waliapi.xiaofuge.cn`，arm64。
-- 安装后的 `waliapi` 与 `waliapi-web` 二进制 SHA-256 均与本地已签名构建产物一致。
+- 已安装到 `/Applications/LLMAPI.app`，版本 `0.3.3`，bundle ID `com.nicedream18.llmapi`，arm64。
+- 安装后的 `llmapi` 与 `llmapi-web` 二进制 SHA-256 均与本地已签名构建产物一致。
 
 ## 已知限制
 
 - 未执行真实 Google/Antigravity 交互式授权；该步骤需要用户本人在浏览器完成授权。自动化测试已覆盖 callback、state 校验、token exchange/refresh、onboarding、模型目录以及 session 后续状态链路。
-- updater 发布签名未生成；这不影响当前 `/Applications/WaLiAPI.app` 的本地测试。正式发布仍需配置 Tauri updater 私钥并重新打包。
+- updater 发布签名未生成；这不影响当前 `/Applications/LLMAPI.app` 的本地测试。正式发布仍需配置 Tauri updater 私钥并重新打包。
 - 编译中存在工作区既有 unused import/dead code warning，本次迁移未将其扩大为阻塞错误。
 
 ## Review

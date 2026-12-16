@@ -1,12 +1,12 @@
 //! 检索快照、候选投影和失效边界：只使用临时 SQLite 与随机知识库 ID。
+use llmapi_lib::server::event_bridge::EventSink;
+use llmapi_lib::services::knowledge::{
+    repository::{ChunkInsert, KbRepository},
+    retriever,
+};
 use sqlx::{
     sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
     Acquire, SqlitePool,
-};
-use waliapi_lib::server::event_bridge::EventSink;
-use waliapi_lib::services::knowledge::{
-    repository::{ChunkInsert, KbRepository},
-    retriever,
 };
 
 struct TestDirectory(std::path::PathBuf);

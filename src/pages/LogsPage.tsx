@@ -376,7 +376,7 @@ export function LogsPage() {
   // 默认开启保持既有语义，可关闭（偏好持久化，GAP-06，上游 #28 的跟进）。
   // 有日志行展开时不做静默轮询——新日志会把旧行顶出当前页导致详情
   // 悄然收起；正在阅读的详情优先（GAP-06）。
-  const [autoRefresh, setAutoRefresh] = useState(() => localStorage.getItem("waliapi:logs-auto-refresh") !== "off");
+  const [autoRefresh, setAutoRefresh] = useState(() => localStorage.getItem("llmapi:logs-auto-refresh") !== "off");
   const pageRef = useRef(page);
   pageRef.current = page;
   const expandedIdRef = useRef(expandedId);
@@ -400,7 +400,7 @@ export function LogsPage() {
 
   const toggleAutoRefresh = () => {
     setAutoRefresh(prev => {
-      localStorage.setItem("waliapi:logs-auto-refresh", prev ? "off" : "on");
+      localStorage.setItem("llmapi:logs-auto-refresh", prev ? "off" : "on");
       return !prev;
     });
   };
@@ -2285,7 +2285,7 @@ function CleanConfirmModal({
         </div>
 
         <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
-          清理前建议先备份数据库：应用启动迁移时会自动生成 <code className="font-mono">waliapi.db.pre-upgrade-*</code> 快照，也可手动复制数据库文件备份。清理后日志不可恢复；若勾选了清除统计数据，对应统计同样不可恢复。
+          清理前建议先备份数据库：应用启动迁移时会自动生成 <code className="font-mono">llmapi.db.pre-upgrade-*</code> 快照，也可手动复制数据库文件备份。清理后日志不可恢复；若勾选了清除统计数据，对应统计同样不可恢复。
         </div>
 
         <div className="mt-5 flex gap-2">

@@ -5,12 +5,7 @@
     {
       "id": "github",
       "label": "GitHub",
-      "latestJsonUrl": "https://github.com/fuzhengwei/WaLiAPI/releases/latest/download/latest.json"
-    },
-    {
-      "id": "gitcode",
-      "label": "GitCode",
-      "latestJsonUrl": "https://gitcode.com/fuzhengwei/WaLiAPI/releases/latest/download/latest.json"
+      "latestJsonUrl": "https://github.com/nicedream18/LLMAPI/releases/latest/download/latest.json"
     }
   ]
 }

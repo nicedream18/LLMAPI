@@ -111,8 +111,8 @@ supports_quota      = false
 OAuth client material 不写入仓库，由部署环境注入：
 
 ```text
-WALIAPI_ANTIGRAVITY_CLIENT_ID     = 由部署环境提供
-WALIAPI_ANTIGRAVITY_CLIENT_SECRET = 由部署环境提供
+LLMAPI_ANTIGRAVITY_CLIENT_ID     = 由部署环境提供
+LLMAPI_ANTIGRAVITY_CLIENT_SECRET = 由部署环境提供
 authorize     = https://accounts.google.com/o/oauth2/v2/auth
 token         = https://oauth2.googleapis.com/token
 scopes        = cloud-platform, userinfo.email, userinfo.profile

@@ -30,8 +30,8 @@ use tokio::sync::{oneshot, Mutex};
 use super::{ProviderError, ProviderPayload, RefreshedPayload};
 
 // OAuth 客户端由部署环境配置，不随应用分发。
-pub const ANTIGRAVITY_CLIENT_ID_ENV: &str = "WALIAPI_ANTIGRAVITY_CLIENT_ID";
-pub const ANTIGRAVITY_CLIENT_SECRET_ENV: &str = "WALIAPI_ANTIGRAVITY_CLIENT_SECRET";
+pub const ANTIGRAVITY_CLIENT_ID_ENV: &str = "LLMAPI_ANTIGRAVITY_CLIENT_ID";
+pub const ANTIGRAVITY_CLIENT_SECRET_ENV: &str = "LLMAPI_ANTIGRAVITY_CLIENT_SECRET";
 pub const GOOGLE_OAUTH_AUTHORIZE_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 pub const GOOGLE_OAUTH_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 pub const ANTIGRAVITY_HTTP_TIMEOUT: Duration = Duration::from_secs(30);
@@ -494,17 +494,17 @@ async fn oauth_callback(
         (Some(_), _) => (
             Err(ProviderError::AuthorizationDenied),
             StatusCode::BAD_REQUEST,
-            "Antigravity authorization was denied. Return to WaLiAPI for details.",
+            "Antigravity authorization was denied. Return to LLMAPI for details.",
         ),
         (None, Some(code)) if !code.is_empty() => (
             Ok(code),
             StatusCode::OK,
-            "Antigravity authorization received. WaLiAPI is completing sign-in; return to the app.",
+            "Antigravity authorization received. LLMAPI is completing sign-in; return to the app.",
         ),
         _ => (
             Err(ProviderError::CallbackFailed),
             StatusCode::BAD_REQUEST,
-            "Antigravity authorization callback is incomplete. Return to WaLiAPI and retry.",
+            "Antigravity authorization callback is incomplete. Return to LLMAPI and retry.",
         ),
     };
     if let Some(sender) = callback.sender.lock().await.take() {

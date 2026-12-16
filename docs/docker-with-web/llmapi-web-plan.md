@@ -1,4 +1,4 @@
-# WaLiAPI Web 管理面板实施计划
+# LLMAPI Web 管理面板实施计划
 
 ## 1. 背景与目标
 
@@ -7,7 +7,7 @@
 - **功能范围**：全部 9 个页面 1:1 复刻（仪表盘、使用、渠道、Auth 账号、API 密钥、日志、服务/知识库/Wiki/MCP、设置、应用配置）
 - **后端**：新增 `/admin/api/*` REST 接口，复用 `commands/*.rs` 业务逻辑；新增 `/admin/api/events` SSE 事件桥
 - **前端**：`web/` 为独立 pnpm workspace 子包，**复用 `src/` 源码**，仅替换 `lib/api.ts` 为 HTTP fetch 实现
-- **部署**：`rust-embed` 将 `web/dist` 内嵌到 waliapi 二进制，axum 直接 serve，无需 VNC/noVNC/fluxbox
+- **部署**：`rust-embed` 将 `web/dist` 内嵌到 llmapi 二进制，axum 直接 serve，无需 VNC/noVNC/fluxbox
 - **认证**：SQLite `admin_users` 表 + argon2 密码哈希；首次启动生成随机临时密码（打印日志 + 写入 `/data/INITIAL_PASSWORD`），首次登录强制改密
 
 ## 2. 现状分析结论
@@ -25,8 +25,8 @@
     │ HTTPS
     ▼
 nginx (docker-compose, :8443)
-    │ /admin/api/*  → waliapi:8777
-    │ /*            → waliapi:8777 (内嵌静态资源)
+    │ /admin/api/*  → llmapi:8777
+    │ /*            → llmapi:8777 (内嵌静态资源)
     ▼
 axum (src-tauri/src/server/router.rs)
     ├─ /v1/*              LLM 网关协议（已有）
@@ -80,7 +80,7 @@ embed-web = ["dep:rust-embed"]
 - `verify_password(password, hash, salt) -> bool`
 - `generate_token() -> String`：UUID v4
 - Session 存储：内存 `DashMap<token, (user_id, expiry)>`，7 天过期，重启失效
-- `require_auth` axum middleware：校验 `Authorization: Bearer <token>` 或 Cookie `waliapi_admin_token`
+- `require_auth` axum middleware：校验 `Authorization: Bearer <token>` 或 Cookie `llmapi_admin_token`
 - 豁免路径：`/admin/api/auth/login`、`/health`、`/v1/*`（走 API Key 认证）
 
 ### 5.3 管理 REST 路由 `src-tauri/src/server/admin_routes.rs`
@@ -151,7 +151,7 @@ embed-web = ["dep:rust-embed"]
 | GET | /services/statuses | get_service_statuses |
 | POST | /import-export/export-channels | export_channels |
 | POST | /import-export/import-walicode | import_walicode_backup |
-| POST | /import-export/import-waliapi | import_waliapi_export |
+| POST | /import-export/import-llmapi | import_llmapi_export |
 | POST | /import-export/scan-local | scan_local_ai_configs |
 | POST | /import-export/import-scanned | import_scanned_sources |
 | GET | /events | SSE 事件桥（见 5.5） |
@@ -212,7 +212,7 @@ async fn serve_embedded(uri: Uri) -> Response {
 
 ```
 web/
-├── package.json        # name: waliapi-web, workspace 子包
+├── package.json        # name: llmapi-web, workspace 子包
 ├── vite.config.ts      # dev 代理 /admin/api + /api + /v1 → http://127.0.0.1:8777
 ├── tsconfig.json
 ├── index.html
@@ -259,12 +259,12 @@ runtime 阶段：
 - 移除 DISPLAY、GDK_BACKEND、WEBKIT_DISABLE_*、LIBGL_ALWAYS_SOFTWARE 等环境变量
 - 保留 ca-certificates curl libssl3 fonts-noto-cjk
 - 仅暴露 8777 端口，移除 5900/6080
-- WALIAPI_ENABLE_UI 默认 0，WALIAPI_HIDE_WINDOW 默认 1
+- LLMAPI_ENABLE_UI 默认 0，LLMAPI_HIDE_WINDOW 默认 1
 
 ### 7.2 docker-compose.yml 修改
 
-- waliapi 服务 ports 改为 8777:8777，移除 6080
-- nginx default.conf 中 location / 反代到 http://waliapi:8777
+- llmapi 服务 ports 改为 8777:8777，移除 6080
+- nginx default.conf 中 location / 反代到 http://llmapi:8777
 - 新增 volume 挂载 ./data:/data，确保 /data/INITIAL_PASSWORD 持久化
 
 ## 8. 实施顺序
@@ -297,8 +297,8 @@ cd web && pnpm dev
 ### 9.2 Docker 构建
 
 ```bash
-docker build -t waliapi:web .
-docker run -p 8777:8777 -v waliapi-data:/data waliapi:web
+docker build -t llmapi:web .
+docker run -p 8777:8777 -v llmapi-data:/data llmapi:web
 ```
 
 访问 http://localhost:8777，验证：

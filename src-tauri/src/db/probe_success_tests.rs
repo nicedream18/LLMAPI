@@ -10,7 +10,7 @@ struct FileFixture {
 
 impl FileFixture {
     async fn new() -> Self {
-        let dir = std::env::temp_dir().join(format!("waliapi-probe-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("llmapi-probe-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let pool = Self::connect(&dir).await;
         sqlx::migrate!("./migrations").run(&pool).await.unwrap();

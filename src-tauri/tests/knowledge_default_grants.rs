@@ -1,11 +1,5 @@
 //! 新建密钥和知识库的双向默认授权、显式撤权及事务原子性回归。
-use serde_json::json;
-use sqlx::{
-    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
-    SqlitePool,
-};
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use waliapi_lib::{
+use llmapi_lib::{
     db::{models::CreateApiKeyInput, repository::Repository},
     server::knowledge_access::{get_grants, set_grants},
     services::knowledge::{
@@ -13,6 +7,12 @@ use waliapi_lib::{
         repository::KbRepository,
     },
 };
+use serde_json::json;
+use sqlx::{
+    sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
+    SqlitePool,
+};
+use std::{path::PathBuf, sync::Arc, time::Duration};
 
 async fn memory_pool() -> SqlitePool {
     let pool = SqlitePoolOptions::new()
@@ -313,7 +313,7 @@ impl Drop for TestDirectory {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn concurrent_file_database_creations_do_not_miss_default_pairs() {
     let directory = TestDirectory(
-        std::env::temp_dir().join(format!("waliapi-default-grants-{}", uuid::Uuid::new_v4())),
+        std::env::temp_dir().join(format!("llmapi-default-grants-{}", uuid::Uuid::new_v4())),
     );
     std::fs::create_dir_all(&directory.0).unwrap();
     let options = SqliteConnectOptions::new()

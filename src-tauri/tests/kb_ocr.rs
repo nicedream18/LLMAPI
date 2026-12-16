@@ -10,12 +10,12 @@
 use std::sync::{Arc, Mutex};
 
 use axum::{extract::State, http::StatusCode, response::Json, routing::post, Router};
+use llmapi_lib::db::repository::Repository;
+use llmapi_lib::services::knowledge::models::{CreateKbInput, UpdateKbInput};
+use llmapi_lib::services::knowledge::ocr::vlm::VlmOcrClient;
+use llmapi_lib::services::knowledge::repository::KbRepository;
+use llmapi_lib::settings_store::SettingsStore;
 use sqlx::SqlitePool;
-use waliapi_lib::db::repository::Repository;
-use waliapi_lib::services::knowledge::models::{CreateKbInput, UpdateKbInput};
-use waliapi_lib::services::knowledge::ocr::vlm::VlmOcrClient;
-use waliapi_lib::services::knowledge::repository::KbRepository;
-use waliapi_lib::settings_store::SettingsStore;
 
 /// In-memory SQLite with all migrations (incl. 025) applied.
 async fn fresh_db() -> SqlitePool {
@@ -372,7 +372,7 @@ async fn migration_025_kb_ocr_columns_roundtrip() {
 
 #[test]
 fn ocr_settings_default_off_and_roundtrip() {
-    let dir = std::env::temp_dir().join(format!("waliapi_ocr_settings_{}", uuid::Uuid::new_v4()));
+    let dir = std::env::temp_dir().join(format!("llmapi_ocr_settings_{}", uuid::Uuid::new_v4()));
     let store = SettingsStore::file(dir.join("settings.json"));
 
     // 默认关闭：未写入任何配置时 ocr.enabled = false

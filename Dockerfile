@@ -1,4 +1,4 @@
-# Build the Web 管理面板前端与 headless 服务端二进制（waliapi-web）。
+# Build the Web 管理面板前端与 headless 服务端二进制（llmapi-web）。
 # 不再构建桌面端：无窗口、无托盘，运行时无需 GTK/WebKit/Xvfb。
 ARG NODE_IMAGE=node:22-bookworm
 ARG RUNTIME_IMAGE=debian:bookworm-slim
@@ -22,7 +22,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PATH=/usr/local/cargo/bin:$PATH
 
 # libwebkit2gtk-4.1-dev 等仅为编译期依赖（tauri/wry 的 sys crate 需要 pkg-config 探测），
-# waliapi-web 运行时不引用任何 GUI 符号（--as-needed 下不会进入 NEEDED）。
+# llmapi-web 运行时不引用任何 GUI 符号（--as-needed 下不会进入 NEEDED）。
 RUN sed -i "s|http://deb.debian.org/debian-security|${DEBIAN_SECURITY_MIRROR}|g; s|http://deb.debian.org/debian|${DEBIAN_MIRROR}|g" /etc/apt/sources.list.d/debian.sources \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
     && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends \
@@ -57,8 +57,8 @@ RUN bash scripts/fetch-pdfium.sh --platform linux-x64
 # Web 管理面板（产出 web/dist，供 rust-embed 内嵌）→ 编译 headless 服务端
 # --no-default-features 关闭 desktop-ui（文件对话框/自启/OAuth 打开浏览器），
 # 避免二进制 NEEDED 引入 GTK/WebKit/DBus 动态库
-RUN pnpm --filter waliapi-web build \
-    && cargo build --manifest-path src-tauri/Cargo.toml --release --bin waliapi-web --no-default-features --features embed-web
+RUN pnpm --filter llmapi-web build \
+    && cargo build --manifest-path src-tauri/Cargo.toml --release --bin llmapi-web --no-default-features --features embed-web
 
 # Runtime：纯 headless，无 GUI 依赖
 FROM ${RUNTIME_IMAGE} AS runtime
@@ -67,15 +67,15 @@ ARG DEBIAN_MIRROR
 ARG DEBIAN_SECURITY_MIRROR
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    WALIAPI_SERVER_HOST=0.0.0.0 \
-    WALIAPI_SERVER_PORT=8777 \
+    LLMAPI_SERVER_HOST=0.0.0.0 \
+    LLMAPI_SERVER_PORT=8777 \
     XDG_DATA_HOME=/data \
-    WALIAPI_PDFIUM_PATH=/usr/local/lib/waliapi/pdfium \
+    LLMAPI_PDFIUM_PATH=/usr/local/lib/llmapi/pdfium \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
 # Runtime：headless 运行（不创建窗口/不需要显示服务器）。
-# 注：waliapi-web 链接 tauri 库（wry 为 tauri 不可选依赖），二进制带 webkit/gtk/dbus 的
+# 注：llmapi-web 链接 tauri 库（wry 为 tauri 不可选依赖），二进制带 webkit/gtk/dbus 的
 # NEEDED 动态库条目（仅加载需要，运行时从不调用），因此保留这几个运行库；
 # Xvfb/VNC/noVNC/fluxbox/dbus-x11/字体等显示栈已全部移除。
 RUN sed -i "s|http://deb.debian.org/debian-security|${DEBIAN_SECURITY_MIRROR}|g; s|http://deb.debian.org/debian|${DEBIAN_MIRROR}|g" /etc/apt/sources.list.d/debian.sources \
@@ -87,21 +87,21 @@ RUN sed -i "s|http://deb.debian.org/debian-security|${DEBIAN_SECURITY_MIRROR}|g;
         libssl3 \
         libwebkit2gtk-4.1-0 \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 10001 waliapi \
+    && useradd --create-home --uid 10001 llmapi \
     && mkdir -p /data \
-    && chown -R waliapi:waliapi /data
+    && chown -R llmapi:llmapi /data
 
-COPY --from=builder /app/src-tauri/target/release/waliapi-web /usr/local/bin/waliapi-web
-# pdfium 动态库（OCR 依赖），经 WALIAPI_PDFIUM_PATH 告知加载器
-COPY --from=builder /app/src-tauri/resources/pdfium/libpdfium.so /usr/local/lib/waliapi/pdfium/libpdfium.so
+COPY --from=builder /app/src-tauri/target/release/llmapi-web /usr/local/bin/llmapi-web
+# pdfium 动态库（OCR 依赖），经 LLMAPI_PDFIUM_PATH 告知加载器
+COPY --from=builder /app/src-tauri/resources/pdfium/libpdfium.so /usr/local/lib/llmapi/pdfium/libpdfium.so
 
-USER waliapi
-WORKDIR /home/waliapi
+USER llmapi
+WORKDIR /home/llmapi
 VOLUME ["/data"]
 EXPOSE 8777
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD curl --fail --silent "http://127.0.0.1:${WALIAPI_SERVER_PORT}/health" || exit 1
+    CMD curl --fail --silent "http://127.0.0.1:${LLMAPI_SERVER_PORT}/health" || exit 1
 
-ENTRYPOINT ["/usr/local/bin/waliapi-web"]
+ENTRYPOINT ["/usr/local/bin/llmapi-web"]
 CMD ["start"]

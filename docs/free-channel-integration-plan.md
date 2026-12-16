@@ -10,7 +10,7 @@
 > 不需要 OAuth auth 渠道。第三批（Together/UnoRouter/LongCat/Cloudflare）待后续实施。
 > 模型静态建议核对日均为 2026-10-22，免费清单动态变化，可经「同步上游模型」覆盖。
 
-> 背景：WaLiAPI 已内置 7 个免费渠道 preset（OpenCode 免费车道、Kilo 免费池、Groq、
+> 背景：LLMAPI 已内置 7 个免费渠道 preset（OpenCode 免费车道、Kilo 免费池、Groq、
 > Cerebras、Mistral、NVIDIA NIM、OpenRouter :free）。本文档列出下一批待对接的
 > 免费模型渠道、优先级与每家的具体接入参数，供实施时逐项核对。
 
@@ -66,7 +66,7 @@
 > | glm-4.6v-flash | 128K（文本+图片） | 仅 1 条并发请求 |
 > | glm-4.5-flash | 128K | 仅 1 条并发请求（2026-01-30 起下线，请求自动路由至 glm-4.7-flash） |
 >
-> ⚠️ 关键限制：免费层**仅支持 1 条并发请求**——多用户同时经 WaLiAPI 转发时
+> ⚠️ 关键限制：免费层**仅支持 1 条并发请求**——多用户同时经 LLMAPI 转发时
 > 会排队/失败，只适合单用户串行场景；调度层不要把免费模型放进高并发优先级组。
 
 - 现有 preset：`openai:zhipu` / `anthropic:zhipu`

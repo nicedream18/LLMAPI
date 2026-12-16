@@ -5,7 +5,7 @@
 ## objective
 
 让 Codex CLI、Claude Code、OpenCode、OpenClaw、Hermes 五类下游客户端通过
-WaLiAPI 调用 Grok OAuth 账号（cli-chat-proxy）时不再因工具声明或采样字段被
+LLMAPI 调用 Grok OAuth 账号（cli-chat-proxy）时不再因工具声明或采样字段被
 上游拒绝而整段失败，问题形态与既有的 `antigravity-namespace-tool-compat` 同类。
 
 ## non-goals

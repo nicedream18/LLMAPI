@@ -1,4 +1,4 @@
-# WaLiAPI v0.2.7→v0.2.8 全量审计修复 · 交付文档
+# LLMAPI v0.2.7→v0.2.8 全量审计修复 · 交付文档
 
 > 分支：`fix/v0.2.7-full-audit`（基线 d55df56 / v0.2.7，中途合并 upstream v0.2.8 → 2dadfea）
 > 日期：2026-09-04 · 按约定：GitHub 推送 / PR / 评论一律未做，待维护者统一确认。
@@ -22,7 +22,7 @@
 ### FIX-01/06 · KB/Wiki/MCP 端点鉴权恢复（fa41556）
 
 - **开始原因**：v0.2.7 审计发现知识库/ Wiki / MCP 服务端点在特定配置下未强制 token 鉴权，违反三凭证域设计。
-- **修复方案**：恢复 `WALIAPI_ADMIN_TOKEN` / `WALIAPI_MCP_TOKEN` 强制校验；未配置 token 时端点 fail-closed（401），绝不无鉴权放行；对齐部署文档。
+- **修复方案**：恢复 `LLMAPI_ADMIN_TOKEN` / `LLMAPI_MCP_TOKEN` 强制校验；未配置 token 时端点 fail-closed（401），绝不无鉴权放行；对齐部署文档。
 - **执行过程**：router 层统一挂鉴权中间件；补 CORS 作用域（宽松 CORS 仅数据面）。
 - **修复结果**：KB/Wiki/MCP 全部端点无 token/错 token 一律 401；MCP token 与管理 token 互不通用。
 - **测试结果**：`server::router` 测试（kb_and_wiki_rest_require_admin_token / mcp_endpoint_requires_mcp_token / service_endpoints_fail_closed_without_configured_tokens / cors_only_covers_data_plane_not_service_routes）全绿。

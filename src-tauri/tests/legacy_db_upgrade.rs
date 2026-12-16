@@ -1,20 +1,20 @@
 //! 用**真实旧库副本**验证 0.4.2 升级兼容（迁移编号重排不再 VersionMismatch / duplicate 闪退）。
 //!
-//! 通过环境变量 `WALIAPI_LEGACY_DB_DIR` 指向含 `waliapi.db` 的目录；
+//! 通过环境变量 `LLMAPI_LEGACY_DB_DIR` 指向含 `llmapi.db` 的目录；
 //! 未设置则跳过（CI 无该 fixture，不阻塞常规测试）。
 
 #[tokio::test]
 async fn legacy_db_upgrade_keeps_migration_records_consistent() {
-    let Ok(dir) = std::env::var("WALIAPI_LEGACY_DB_DIR") else {
-        eprintln!("skip: WALIAPI_LEGACY_DB_DIR 未设置");
+    let Ok(dir) = std::env::var("LLMAPI_LEGACY_DB_DIR") else {
+        eprintln!("skip: LLMAPI_LEGACY_DB_DIR 未设置");
         return;
     };
     let dir = std::path::PathBuf::from(dir);
-    assert!(dir.join("waliapi.db").exists(), "旧库副本不存在: {dir:?}");
+    assert!(dir.join("llmapi.db").exists(), "旧库副本不存在: {dir:?}");
 
     // 完整启动路径：迁移前备份 → 重编号(backfill) → migrate → 幂等补列。
     // 修复前这里会因 VersionMismatch/duplicate column 触发 panic 闪退。
-    let db = waliapi_lib::db::Database::new_with_path(&dir).await;
+    let db = llmapi_lib::db::Database::new_with_path(&dir).await;
 
     let rows: Vec<(i64, String)> =
         sqlx::query_as("SELECT version, description FROM _sqlx_migrations ORDER BY version")

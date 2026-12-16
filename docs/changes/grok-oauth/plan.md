@@ -13,7 +13,7 @@
 
 ## 目标
 
-为 WaLiAPI 新增独立的 `grok` OAuth provider，使用 xAI 官方 Grok CLI 兼容的 OAuth 设备授权流程，让桌面端用户可以授权、刷新令牌、同步模型，并通过现有 auth-account 路由调用 Grok。
+为 LLMAPI 新增独立的 `grok` OAuth provider，使用 xAI 官方 Grok CLI 兼容的 OAuth 设备授权流程，让桌面端用户可以授权、刷新令牌、同步模型，并通过现有 auth-account 路由调用 Grok。
 
 本任务不修改现有 Codex、Kimi 或 Antigravity/Gemini 的行为。
 

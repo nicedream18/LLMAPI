@@ -4,7 +4,7 @@
 
 **Goal:** Accept and preserve Codex `client_metadata` in account-backed Responses requests so GPT-5.6-luna requests match CLIProxyAPI's compatibility behavior instead of failing at `/client_metadata`.
 
-**Architecture:** Extend the existing Codex boundary validator with one explicitly supported top-level field, `client_metadata`. The field will be copied as-is, including unknown nested keys, while the existing account-boundary behavior continues stripping `metadata` and `max_output_tokens` and forcing `stream: true` / `store: false`. No CPA identity-confusion rewriting is added because WaliAPI has no equivalent mechanism and the immediate compatibility requirement is preservation.
+**Architecture:** Extend the existing Codex boundary validator with one explicitly supported top-level field, `client_metadata`. The field will be copied as-is, including unknown nested keys, while the existing account-boundary behavior continues stripping `metadata` and `max_output_tokens` and forcing `stream: true` / `store: false`. No CPA identity-confusion rewriting is added because LLMAPI has no equivalent mechanism and the immediate compatibility requirement is preservation.
 
 **Tech Stack:** Rust, `serde_json::Value`, Tokio tests, existing `src-tauri` test harness.
 

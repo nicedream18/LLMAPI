@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# WaLiAPI Docker 镜像构建脚本
+# LLMAPI Docker 镜像构建脚本
 # 用法:
 #   ./build.sh              # 构建当前平台镜像（最快，本地验证）
 #   ./build.sh local        # 同上
@@ -10,7 +10,7 @@ set -euo pipefail
 #   ./build.sh both         # 依次构建 amd64 + arm64，都加载到本地（不同 tag 共存）
 #   ./build.sh multi        # 构建多平台（amd64 + arm64），推送到 registry（需先 docker login）
 
-IMAGE_NAME="fuzhengwei/waliapi"
+IMAGE_NAME="${IMAGE_NAME:-nicedream18/llmapi}"
 IMAGE_TAG="0.2.5"
 PLATFORMS="linux/amd64,linux/arm64"
 

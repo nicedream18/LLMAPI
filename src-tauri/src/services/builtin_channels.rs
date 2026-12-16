@@ -134,7 +134,7 @@ mod tests {
     }
 
     async fn fixture() -> (Repository, SettingsStore) {
-        let dir = std::env::temp_dir().join(format!("waliapi-builtin-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("llmapi-builtin-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let pool = SqlitePoolOptions::new()
             .max_connections(2)

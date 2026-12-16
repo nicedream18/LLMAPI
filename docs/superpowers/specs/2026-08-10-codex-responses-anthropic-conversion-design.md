@@ -6,7 +6,7 @@
 
 ## 1. 背景与问题
 
-codex CLI 0.147.0 配置 `wire_api = "responses"` 指向 WaLiAPI, 高频报错两类:
+codex CLI 0.147.0 配置 `wire_api = "responses"` 指向 LLMAPI, 高频报错两类:
 
 1. **400 route_plan_error — `unsupported provider request field at /parallel_tool_calls`**
    codex 请求路由到 **codexAuth 路径** (auth 账号 → chatgpt.com backend) 时, `CodexProvider::outbound` 调用 `validate_backend_request`, 而 codex 必带的 `parallel_tool_calls` 不在 ALLOWED 白名单 → 整请求被拒。
@@ -25,8 +25,8 @@ Headers: `Accept: text/event-stream, Originator, Session-Id, Thread-Id, X-Client
 
 | 路径 | 上游 | 服务模型 | 触发报错 | 修复 |
 |---|---|---|---|---|
-| ① codex → WaLiAPI → Anthropic 协议 | 9router 渠道 (Messages 协议) | `deepseek-v4-flash-free` (model_mapping → `oc/...`) | 503 | V5 Responses→Messages 转换 |
-| ② codex → WaLiAPI → codexAuth | auth 账号 (chatgpt.com backend) | gpt-5.x | 400 `/parallel_tool_calls` | validator 白名单扩展 |
+| ① codex → LLMAPI → Anthropic 协议 | 9router 渠道 (Messages 协议) | `deepseek-v4-flash-free` (model_mapping → `oc/...`) | 503 | V5 Responses→Messages 转换 |
+| ② codex → LLMAPI → codexAuth | auth 账号 (chatgpt.com backend) | gpt-5.x | 400 `/parallel_tool_calls` | validator 白名单扩展 |
 
 两条路径互不冲突 (服务不同模型), 本次**同时修复**。
 
@@ -91,7 +91,7 @@ Messages SSE → [MessagesStreamDecoder] → Chat SSE 串 → [ChatToResponsesSt
 
 ## 5. 数据流
 
-**请求方向** (codex → WaLiAPI → 9router):
+**请求方向** (codex → LLMAPI → 9router):
 ```
 codex POST /v1/responses {model:deepseek-v4-flash-free, input, instructions, tools,
   tool_choice, parallel_tool_calls:false, reasoning:{effort:high}, store, stream, include,
@@ -104,7 +104,7 @@ codex POST /v1/responses {model:deepseek-v4-flash-free, input, instructions, too
   → 上游 POST {base}/messages, 头 x-api-key + anthropic-version, model=oc/deepseek-v4-flash-free
 ```
 
-**响应方向** (9router → WaLiAPI → codex):
+**响应方向** (9router → LLMAPI → codex):
 ```
 9router Messages SSE (message_start / content_block_start / content_block_delta /
   content_block_stop / message_delta / message_stop / ping)

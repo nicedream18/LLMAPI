@@ -5,7 +5,7 @@
 
 ## 背景
 
-WaLiAPI 作为网关对外提供下游接口。当前 `/v1/models` 路由已存在（`src-tauri/src/server/router.rs:38` → `handle_list_models`），但只返回 OpenAI 格式、无鉴权。需要让该接口同时兼容 OpenAI 与 Anthropic 两种下游客户端。
+LLMAPI 作为网关对外提供下游接口。当前 `/v1/models` 路由已存在（`src-tauri/src/server/router.rs:38` → `handle_list_models`），但只返回 OpenAI 格式、无鉴权。需要让该接口同时兼容 OpenAI 与 Anthropic 两种下游客户端。
 
 ## 需求
 

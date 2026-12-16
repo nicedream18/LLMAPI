@@ -4,7 +4,7 @@
 
 ## 全局规则
 
-- 工作目录：/Users/xian/Project/ai/WaLiAPI；Rust 目录：src-tauri。
+- 工作目录：/Users/xian/Project/ai/LLMAPI；Rust 目录：src-tauri。
 - 每卡先写失败测试，再改实现，再执行卡片命令；每卡至少 cargo check --all-targets。
 - Kimi Provider 只负责 OAuth、固定 URL、headers、HTTP 状态分类；Chat/Messages/Responses 转换继续使用现有 CodecRegistry。
 - OAuth 固定 https://auth.kimi.com；业务固定 https://api.kimi.com/coding；不使用 Moonshot Open Platform 或 Codex endpoint。
@@ -86,7 +86,7 @@ Profile 固定映射：Codex/missing → https://chatgpt.com/backend-api/codex +
 ### 精确命令、测试和 DoD
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI
+cd /Users/xian/Project/ai/LLMAPI
 codegraph explore "ProviderKind ProviderRequest LoginRuntime ModelState RouteGroupCandidate PreparedAttempt auth_login_start"
 rg -n 'ProviderKind|ProviderRequest|LoginRuntime|ModelState \{|RouteGroupCandidate \{|PreparedAttempt \{|Provider::login|send_with_persisted_account|auth_login_start|run_codex_login_session' src-tauri/src
 rg -n 'payload_json|ProviderPayload|verification|device_code|user_code|access_token|refresh_token' src-tauri/src src
@@ -126,7 +126,7 @@ DoD：列出全部触点和冲突文件，不修改业务代码；C0 不单独�
 ### 命令和 DoD
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test auth_provider::types
 cargo test auth_provider::spec
 cargo test db::models
@@ -169,7 +169,7 @@ async fn persist_authenticated(authenticated: AuthenticatedLogin)
 覆盖 authenticate 无写库、replacement 竞态、删除/provider/device 变化、旧 snapshot 清空、sync 失败不路由、sync 成功恢复、due/401 refresh 并发、cancel/begin-save exactly-once。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test auth_provider::service
 cargo test auth_provider::codex_login
 cargo test commands::auth
@@ -201,7 +201,7 @@ DoD：所有 trait 实现编译；replacement 不调用通用 conflict upsert；
 必须用本地 Axum mock 覆盖 pending success、slow_down、expired、denied、timeout、cancel、rotation、refresh 错误和脱敏。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test auth_provider::kimi_login
 cargo check --all-targets
 git diff --check
@@ -233,7 +233,7 @@ struct ProviderRequest<'a> {
 - 更新所有 service、Codex、fake 的 ProviderRequest 构造点。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test auth_provider::kimi_backend
 cargo test auth_provider::service
 cargo check --all-targets
@@ -261,7 +261,7 @@ DoD：本地 mock 覆盖 URL/header/body/models/错误；caller header 无法覆
 覆盖 Codex regression、Kimi Chat/Anthropic 三入口、unknown/mixed fail closed、alias、CountTokens/Embeddings、prefer_same_protocol、priority/weight、PreparedAttempt 无 secret 序列化。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test core::route_plan
 cargo test core::attempt
 cargo test core::protocol_boundary
@@ -290,7 +290,7 @@ DoD：RoutePlan 是 profile 唯一来源；PreparedAttempt 有完整可信 frami
 覆盖 Codex non-stream、Kimi Chat/Anthropic 三入口流式/非流、tool/usage/include_usage/beta/DONE、首帧和 post-commit、401 一次 replay、第二次 401 terminal、429 failover、registry。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test endpoint_executor::integration_tests
 cargo test endpoint_executor::mock_tests
 cargo test auth_provider
@@ -315,7 +315,7 @@ DoD：所有分支离线可测；Kimi 注册后未知 provider 仍 fail closed�
 - replacement 校验 provider/device ID 并更新原卡；import/export 仍仅 Codex；legacy Kimi 在网络前拒绝。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test commands::auth
 cargo check --all-targets
 git diff --check
@@ -338,7 +338,7 @@ TS 增加 AuthProviderInfo、DeviceVerification、AuthLoginSessionStatus，字�
 - 不展示任何 token/device_code/original response；关闭按钮按 session gate 门控。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI
+cd /Users/xian/Project/ai/LLMAPI
 npm run build
 git diff --check
 ~~~
@@ -357,7 +357,7 @@ DoD：Kimi 可展示/复制 URL/user code、取消可重启、无不支持入口
 - wire response 无普通 Debug；手写 Debug 只输出字段存在性；terminal session 清空 verification；AuthAccountDto 不含 payload。
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo test auth_provider::maintenance
 cargo test security
 cargo check --all-targets
@@ -373,11 +373,11 @@ DoD：maintenance、quota-none、invalid/retry、redaction、DTO/tombstone 全�
 ### 自动化命令
 
 ~~~bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test
-cd /Users/xian/Project/ai/WaLiAPI
+cd /Users/xian/Project/ai/LLMAPI
 npm run build
 git diff --check
 git status --short

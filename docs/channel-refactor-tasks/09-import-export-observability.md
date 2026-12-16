@@ -45,7 +45,7 @@ API Key 按现有产品语义处理；若导出明文，必须保持现有明确
 
 ## 实施步骤
 
-1. 定义 WaliAPI export v2 和兼容 deserializer。
+1. 定义 LLMAPI export v2 和兼容 deserializer。
 2. 修复 v1 import status/timeout 丢失。
 3. 实现逐字段 round-trip comparator tests。
 4. 扩展日志 schema/model/repository，保持旧查询兼容。

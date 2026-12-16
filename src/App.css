@@ -14,7 +14,7 @@
    编译出 `--tw-gradient-position: to <方向> in oklab`，其中渐变颜色空间插值语法
    `in oklab` 从 Safari/WebKit 16.4 才支持；旧版 WebKit 解析失败会静默丢弃整条
    background-image，渐变背景完全丢失（典型症状：仪表盘「网关路由」卡片中
-   WaLiAPI 图标盒的蓝色渐变消失，白色图标在白底上不可见）。
+   LLMAPI 图标盒的蓝色渐变消失，白色图标在白底上不可见）。
    这里以未分层普通 CSS 重定义同名渐变方向变量、去掉 `in oklab`（回退 sRGB 插值），
    未分层规则优先级高于 Tailwind 的 @layer utilities，旧 WebKit 可正常解析，
    新浏览器仅插值色彩空间不同，视觉几乎无差异。覆盖 bg-gradient-to-*（v3 名，当前代码

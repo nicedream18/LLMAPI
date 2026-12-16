@@ -4,7 +4,7 @@
 
 ## objective
 
-修复 Codex CLI 通过 WaLiAPI 调用 Grok 模型时，多轮会话第二轮起报
+修复 Codex CLI 通过 LLMAPI 调用 Grok 模型时，多轮会话第二轮起报
 `400 Could not decode the compaction blob. Ensure it is unmodified from the compact response.`
 的问题，让 grok 路径不再依赖不可回放的加密推理上下文。
 

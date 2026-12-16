@@ -15,7 +15,7 @@ timestamp: 2026-10-01 20:30:00
 
 ## 背景（Context）
 
-WaLiAPI 前端使用 Tailwind CSS v4（`@tailwindcss/vite` 插件）。在某开发机（macOS 12.7.5）上运行 `pnpm tauri dev` 时，桌面窗口中**左侧导航菜单完全不可见，其余界面正常**；同样的代码在其他人的电脑上表现正常。
+LLMAPI 前端使用 Tailwind CSS v4（`@tailwindcss/vite` 插件）。在某开发机（macOS 12.7.5）上运行 `pnpm tauri dev` 时，桌面窗口中**左侧导航菜单完全不可见，其余界面正常**；同样的代码在其他人的电脑上表现正常。
 
 排查结论：
 

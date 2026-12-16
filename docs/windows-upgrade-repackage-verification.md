@@ -4,11 +4,11 @@
 
 ## 正常升级安装包
 
-- 文件：`test-results/upgrade-build/release/WaLiAPI_0.4.0_x64-setup_crlf-fix.exe`
+- 文件：`test-results/upgrade-build/release/LLMAPI_0.4.0_x64-setup_crlf-fix.exe`
 - 类型：Windows x64 NSIS 安装包，版本号保留 0.4.0。
 - 大小：24,452,309 字节。
 - SHA-256：`5E87ED9BF872DC2BDE0A999DA5381822F0CD8A34ECF8BE4C760AAF58CCDD7EBC`
-- 保留正式应用标识 `waliapi.xiaofuge.cn`，可用于升级原应用。
+- 保留正式应用标识 `com.nicedream18.llmapi`，可用于升级原应用。
 - 已包含历史迁移 LF/CRLF 兼容修复和上游 WAL 容错修复，以及 pdfium 资源。
 - 本地验收包未做代码签名，也没有生成在线更新签名文件。
 - 前端 TypeScript 检查和 Vite 构建通过；Rust release 构建及 NSIS 打包完成，LTO / codegen-units 保持项目原配置。
@@ -18,10 +18,10 @@
 原 0.3.9 网关正在承载请求，因此以一致性旧库副本验收安装与启动，没有停止或覆盖原网关。
 
 - 单独构建相同源码的 release 验收包，仅改变应用名称、标识、窗口标题和主程序文件名。
-- 名称：`WaLiAPI Upgrade Test`。
-- 标识：`waliapi.xiaofuge.cn.upgrade-test-20261009`。
-- 主程序：`waliapi-upgrade-test.exe`。不同进程名防止 NSIS 安装器关闭原 `waliapi.exe`。
-- 数据目录：`%APPDATA%\waliapi.xiaofuge.cn.upgrade-test-20261009`。
+- 名称：`LLMAPI Upgrade Test`。
+- 标识：`com.nicedream18.llmapi.upgrade-test-20261009`。
+- 主程序：`llmapi-upgrade-test.exe`。不同进程名防止 NSIS 安装器关闭原 `llmapi.exe`。
+- 数据目录：`%APPDATA%\com.nicedream18.llmapi.upgrade-test-20261009`。
 - 服务地址：`http://127.0.0.1:18777`。
 - 副本内关闭主动健康探测、OTLP 导出，禁用 OAuth 账号自动维护，防止重复刷新真实账号凭证；原账号数据和状态没有改动。
 - 副本内关闭“关闭到托盘”，便于验收正常退出和再次启动。

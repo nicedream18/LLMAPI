@@ -26,7 +26,7 @@
 | C-4 | `01-ui-spec.md` 颜色 token `--primary=#3b82f6`、`--border=#e2e8f0` | 实际 `src/App.css:12` `--color-primary: #2f6fed`、`:8` `--color-border: rgba(15,23,42,0.08)`；**无 `--emerald/--amber/--red` 变量**，配色走 Tailwind 默认 palette | 前端实现按实际 token |
 | C-5 | （隐含）zustand / @tanstack/react-query 可用 | 两依赖在 `src/` **零使用**；页面全用 `useState` + 手动 `load()`。新页面沿用此模式，不引入 react-query 体系 | |
 | C-6 | `write_codex` 是「命令」 | 是普通 helper 函数（`commands/app_config.rs:363-428`），非 `#[tauri::command]`；`apply_app_config`（:827-880）在 :848 调用。**不写 auth.json** | ADR-18/19 不受影响 |
-| C-7 | `scan_local_ai_configs` 读 config 文件 | 属实（`import_export.rs:541-750`，Codex 段 :586-686）；但**只解析顶层 `api_key`**，WaLiAPI 写出的 config.toml（key 在 `[model_providers.waliapi].experimental_bearer_token`）扫描读不到。此为现状缺口，与 Auth（读 auth.json）弱相关，v1 不处理 | |
+| C-7 | `scan_local_ai_configs` 读 config 文件 | 属实（`import_export.rs:541-750`，Codex 段 :586-686）；但**只解析顶层 `api_key`**，LLMAPI 写出的 config.toml（key 在 `[model_providers.llmapi].experimental_bearer_token`）扫描读不到。此为现状缺口，与 Auth（读 auth.json）弱相关，v1 不处理 | |
 | C-8 | 依赖面未知 | **依赖面已充分**：`axum 0.8`（`Cargo.toml:20`）、`tokio` full（:21）、`reqwest` json+stream（:35）、`tauri-plugin-opener`（`lib.rs:42` + capability 已配）。**唯一实质新增依赖 = `oauth2`**（或手写 PKCE 则零新增）。`reqwest` 未启用 zstd（gzip/brotli 已启用） | 见 §3.7 |
 | C-9 | 迁移组织未明确 | **独立 SQL 文件** `src-tauri/migrations/NNN_*.sql`，`sqlx::migrate!("./migrations")` 编译期内嵌自动纳入，**无需注册**。最新 = `018_wiki_tags.sql`。`db/mod.rs:120-151` 迁移前自动备份、`:27-54` checksum 修复 | |
 | C-10 | `adaptor/` 目录定位 | 是按渠道类型分发的**连通性测试 + 请求转发适配器**（`adaptor/mod.rs:41-74`），T07 后新执行器（endpoint_executor）不走 adaptor。Auth 出站**不走 adaptor**，走新账号适配器 | |
@@ -182,4 +182,4 @@
 - **生效方式**：Codex 的架构师①（需求复核）**不再需要**把 ADR-31 vs D-1、D-2、token 加密、zstd、后台任务等作为疑点抛出——本轮已拍板（§3.1）。架构师① 复核本文档与原文的冲突点是否已全部收敛，仅对**新增发现**的不确定点产决策清单。
 - **架构师②（设计）** 直接以本文档为范围基线做设计文档 + 任务拆分；任务拆分必须覆盖 §2.1 全部条目，并把 §3.2/3.3/3.4 的最小改动面纳入任务卡。
 - **复核者 / 验证者** 以 §2.1（In scope）为验收边界：不得因 Out of scope 项 FAIL（如 token 未加密、zstd 未实现、无 30min 探测）。
-- **已知但刻意延后**：C-7 扫描器读不到 WaLiAPI 写出的 config.toml key（现状缺口，非 Auth 引入，不处理）。
+- **已知但刻意延后**：C-7 扫描器读不到 LLMAPI 写出的 config.toml key（现状缺口，非 Auth 引入，不处理）。

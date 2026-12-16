@@ -1,7 +1,7 @@
 ---
 type: ADR
 title: 重定义 Tailwind v4 渐变方向变量以剥离 in oklab，兼容旧版 WebKit
-description: Tailwind CSS v4 将 bg-gradient-to-* / bg-linear-to-* 编译为 `--tw-gradient-position: to <方向> in oklab`，渐变颜色空间插值语法 `in oklab` 从 WebKit 16.4 才支持，旧版 WKWebView 解析失败会静默丢弃整条 background-image，渐变背景完全丢失（典型症状：仪表盘「网关路由」卡片 WaLiAPI 图标盒蓝色渐变消失、白色图标不可见）；通过在 App.css 中以未分层普通 CSS 重定义同名渐变方向变量（去掉 in oklab）解决。
+description: Tailwind CSS v4 将 bg-gradient-to-* / bg-linear-to-* 编译为 `--tw-gradient-position: to <方向> in oklab`，渐变颜色空间插值语法 `in oklab` 从 WebKit 16.4 才支持，旧版 WKWebView 解析失败会静默丢弃整条 background-image，渐变背景完全丢失（典型症状：仪表盘「网关路由」卡片 LLMAPI 图标盒蓝色渐变消失、白色图标不可见）；通过在 App.css 中以未分层普通 CSS 重定义同名渐变方向变量（去掉 in oklab）解决。
 status: accepted
 tags: [frontend, tailwindcss, webkit, compatibility, desktop-ui]
 timestamp: 2026-10-16 16:20:00
@@ -16,7 +16,7 @@ timestamp: 2026-10-16 16:20:00
 
 ## 背景（Context）
 
-v0.4.2 发布后的用户反馈：仪表盘新增的「网关路由」动态图中，中间 WaLiAPI 网关节点的图标区域**显示为一片空白**——蓝色渐变图标盒不渲染，盒内的白色 `Radio` 图标（`text-white`）在白底上不可见；同一卡片中的纯色元素（如 `bg-blue-500` 状态圆点）渲染正常。
+v0.4.2 发布后的用户反馈：仪表盘新增的「网关路由」动态图中，中间 LLMAPI 网关节点的图标区域**显示为一片空白**——蓝色渐变图标盒不渲染，盒内的白色 `Radio` 图标（`text-white`）在白底上不可见；同一卡片中的纯色元素（如 `bg-blue-500` 状态圆点）渲染正常。
 
 排查结论：
 

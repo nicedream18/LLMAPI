@@ -21,7 +21,7 @@
 所有命令默认从仓库的 `src-tauri/` 目录执行：
 
 ```bash
-cd /Users/xian/Project/ai/WaLiAPI/src-tauri
+cd /Users/xian/Project/ai/LLMAPI/src-tauri
 ```
 
 开始实现前，方案文档应单独提交或明确排除；当前任务不得使用 `git add -A`。每个任务统一按以下门禁收尾：

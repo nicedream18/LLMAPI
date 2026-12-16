@@ -1,13 +1,13 @@
 //! 真实 HTTP 动态响应覆盖重复索引恢复、输入对应关系和恢复预算。
 use axum::{http::StatusCode, routing::post, Json, Router};
+use llmapi_lib::{
+    db::repository::Repository,
+    services::knowledge::{budget::Budget, embedder},
+};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::Notify;
-use waliapi_lib::{
-    db::repository::Repository,
-    services::knowledge::{budget::Budget, embedder},
-};
 
 const MODEL: &str = "batch-public-alias";
 const PRIVATE_ERROR: &str = "upstream-private-message-must-not-leak";

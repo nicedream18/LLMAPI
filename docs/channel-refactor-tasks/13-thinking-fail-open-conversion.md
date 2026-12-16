@@ -4,7 +4,7 @@
 
 ## 目的
 
-修复 WaLiAPI 对下游 Claude Messages 请求中 `thinking` / `output_config` /
+修复 LLMAPI 对下游 Claude Messages 请求中 `thinking` / `output_config` /
 `container` / `context_management` 一律 400 拒绝、对上游 OpenAI 返回的
 `reasoning_content` 一律 502 的缺陷,改为**参考 CPA / 9router 的 fail-open 转换**:
 不查模型能力、不拒绝,直接映射透传,由上游自行裁决。
@@ -57,10 +57,10 @@
   `ModelInfo`，含 `ThinkingSupport{Min,Max,ZeroAllowed,DynamicAllowed,Levels}` + 窗口/模态/web
   搜索等）。编译时 `go:embed` 内嵌兜底，启动 + **每 3 小时**从两个 URL 自动热更新（带引用计数、
   校验）。维护者 CI 跑 `refresh-model-catalogs.sh` 订阅上游新模型。**未知模型 `modelInfo==nil`
-  → `CapabilityUnknown`，跳过验证直接透传**——与 WaLiAPI 的"一律透传"殊途同归。
+  → `CapabilityUnknown`，跳过验证直接透传**——与 LLMAPI 的"一律透传"殊途同归。
 - **9router**:`capabilities.js`（353 行）能力表**内联在代码里**，纯手工维护，每出模型改代码提 PR。
   `applyThinking` 查 `caps.reasoning`，模型无推理能力时 `stripAll` 剥掉字段。
-- **WaLiAPI**:不维护。`xhigh/max→high` 恒降级 = CPA 对未知模型（`supportsMax` 默认 false）的行为。
+- **LLMAPI**:不维护。`xhigh/max→high` 恒降级 = CPA 对未知模型（`supportsMax` 默认 false）的行为。
 
 ## 映射规则基准（CPA）
 
@@ -284,7 +284,7 @@ legacy 无 Chat→Messages 请求转换（chat 端点是原生转发）,无需�
 
 ## 未决风险
 
-- fail-open 后,不支持 `reasoning_effort` 的上游会自行裁决（可能仍 400）,WaLiAPI 不再替它拦截。
+- fail-open 后,不支持 `reasoning_effort` 的上游会自行裁决（可能仍 400）,LLMAPI 不再替它拦截。
   这是用户明确接受的取舍（由上游裁决）。
 - `xhigh/max→high` 恒定降级,**明确不建模型能力表**（模型日新月异,维护不过来）。
 - legacy 丢弃 `container`/`context_management` 不记录（无 report 概念）;codec 侧有 normalized 记录。

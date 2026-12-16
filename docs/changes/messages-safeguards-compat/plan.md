@@ -19,7 +19,7 @@ preserve: /safeguards (unsupported_feature.unsupported_field)
 
 来源认定（不是原以为的 OpenClaw / Hermes，而是 **Claude Code**）：
 
-- WaLiAPI 代码里没有 `safeguards`；
+- LLMAPI 代码里没有 `safeguards`；
 - 本机 Claude Code `2.1.280` 二进制里存在该字段的请求构造：
   `...Iae && sa !== void 0 && { safeguards: [{ type: Jve, classifier_context: sa }] }`
   —— 即"条件满足时在 Messages 顶层发送 `safeguards: [{type, classifier_context}]`"；

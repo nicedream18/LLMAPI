@@ -6,7 +6,7 @@
 
 ## 一、角色与目标
 
-你是 WaLiAPI 的资深 Rust 后端工程师。工作分支：`v0.1.8-protocol-conversion-refactor`。
+你是 LLMAPI 的资深 Rust 后端工程师。工作分支：`v0.1.8-protocol-conversion-refactor`。
 
 目标：把 Chat Completions、Anthropic Messages、OpenAI Responses 的协议转换收敛到唯一核心，形成完整 3×3 矩阵（3 identity + 6 conversion）。Responses↔Messages 必须是真正单跳，不经过 Chat；普通渠道、auth 账号、rollout fallback 必须消费同一个 prepared codec。
 

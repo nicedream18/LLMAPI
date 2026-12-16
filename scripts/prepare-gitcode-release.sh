@@ -6,7 +6,7 @@
 #   ./scripts/prepare-gitcode-release.sh <tag>
 #
 # 示例：
-#   ./scripts/prepare-gitcode-release.sh waliapi-v0.1.2
+#   ./scripts/prepare-gitcode-release.sh llmapi-v0.1.2
 #
 # 做了什么：
 #   1. 从 GitHub Release 下载 latest.json
@@ -18,12 +18,12 @@ set -euo pipefail
 
 if [ $# -lt 1 ]; then
   echo "用法: $0 <tag>"
-  echo "示例: $0 waliapi-v0.1.2"
+  echo "示例: $0 llmapi-v0.1.2"
   exit 1
 fi
 
 TAG="$1"
-REPO="fuzhengwei/WaLiAPI"
+REPO="nicedream18/LLMAPI"
 OUT_DIR="dist/gitcode"
 
 echo "=== 准备 GitCode Release 产物 ==="
@@ -76,8 +76,8 @@ echo ""
 
 # 3. 下载其他产物（原样上传）
 echo "[3/3] 下载其他产物到 $OUT_DIR/ ..."
-for f in "WaLiAPI_aarch64.app.tar.gz" "WaLiAPI_aarch64.app.tar.gz.sig" "WaLiAPI_0.1.2_aarch64.dmg"; do
-  VERSION=$(echo "$TAG" | sed 's/waliapi-v//')
+for f in "LLMAPI_aarch64.app.tar.gz" "LLMAPI_aarch64.app.tar.gz.sig" "LLMAPI_0.1.2_aarch64.dmg"; do
+  VERSION=$(echo "$TAG" | sed 's/llmapi-v//')
   FILENAME=$(echo "$f" | sed "s/0.1.2/$VERSION/g")
   if gh release download "$TAG" --repo "$REPO" --dir "$OUT_DIR" --pattern "$FILENAME" --clobber 2>/dev/null; then
     echo "  ✓ $FILENAME"
@@ -93,7 +93,7 @@ echo "文件列表："
 ls -lh "$OUT_DIR/"
 echo ""
 echo "=== 手动上传步骤 ==="
-echo "1. 打开 https://gitcode.com/fuzhengwei/WaLiAPI/releases"
+echo "1. 打开 https://gitcode.com/nicedream18/LLMAPI/releases"
 echo "2. 创建/编辑 tag $TAG 的 Release"
 echo "3. 上传 $OUT_DIR/ 下的所有文件（注意 latest.json 是改过 url 的版本）"
 echo "4. 确保文件名与 GitHub Release 一致"

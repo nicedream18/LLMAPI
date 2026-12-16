@@ -1,9 +1,9 @@
-# WaLiAPI 可观测性增强 · 整体分析与设计
+# LLMAPI 可观测性增强 · 整体分析与设计
 
 > 版本 v1.0 · 2026-10-15 · 状态：设计稿（待评审）
 >
-> 目标：参考 magpie（本地 LLM 网关，Go + vanilla JS）的成熟实践，为 WaLiAPI 补齐三大能力——
-> ① 请求日志的**分类 token 统计 + 首字耗时/整体耗时**；② **仪表盘**呈现这些指标；③ **网关路由动态图**（调用方+Key → WaLiAPI 路由 → 渠道/映射）。
+> 目标：参考 magpie（本地 LLM 网关，Go + vanilla JS）的成熟实践，为 LLMAPI 补齐三大能力——
+> ① 请求日志的**分类 token 统计 + 首字耗时/整体耗时**；② **仪表盘**呈现这些指标；③ **网关路由动态图**（调用方+Key → LLMAPI 路由 → 渠道/映射）。
 
 ---
 
@@ -74,7 +74,7 @@
 
 新增 `src-tauri/src/endpoint_executor/prompt_classify.rs`：
 
-1. **分类规则**（对齐 magpie，适配 WaLiAPI 三协议）：
+1. **分类规则**（对齐 magpie，适配 LLMAPI 三协议）：
    - `system`：`role=system/developer` 消息、Responses 的 `instructions`；
    - `tools`：`tools[]` 定义序列化后计数；
    - `injected`：user 文本命中注入前缀列表（`<system-reminder>`、`<environment_context>`、`<task-notification>`、`The TodoWrite tool`…，列表放常量便于维护）；
@@ -138,7 +138,7 @@ get_context_trend(session/trace)   → 轮次趋势点（时间、tokens、cache
 
 ```
 ┌────────────┐      ┌──────────────┐      ┌──────────────────────┐
-│ 调用方(左)  │      │   WaLiAPI    │      │ 渠道/映射(右)         │
+│ 调用方(左)  │      │   LLMAPI    │      │ 渠道/映射(右)         │
 │            │      │   (hub)      │      │                      │
 │ ● Claude   │──────▶│  路由/调度    │──────▶● DeepSeek  (映射映射) │
 │   sk-...ab │      │  协议转换     │      │● OpenAI   gpt-4o     │
@@ -150,7 +150,7 @@ get_context_trend(session/trace)   → 轮次趋势点（时间、tokens、cache
 ```
 
 - **左栏节点 = API Key（调用方）**：显示 Key 名称（`api_key_name`）+ 备注/调用方标识；按 Key 聚合请求量徽标。
-- **中间 hub = WaLiAPI 网关**：单节点，环上显示当前 QPS、今日请求、运行状态；点击展开协议入口徽标（chat/responses/messages）。
+- **中间 hub = LLMAPI 网关**：单节点，环上显示当前 QPS、今日请求、运行状态；点击展开协议入口徽标（chat/responses/messages）。
 - **右栏节点 = 渠道**：渠道名 + provider 图标 + 模型映射摘要（`model → upstream_model` 前若干条）；**状态着色**：健康（正常色）/ 冷却中（灰 + 剩余秒数）/ 探测中（黄）；数据来自 `channel_mode_health` 与渠道列表。
 - **边**：Key→hub（该 Key 最近的请求）、hub→渠道（route group 实际命中的渠道，粗细 ∝ 流量）。
 
@@ -164,7 +164,7 @@ get_context_trend(session/trace)   → 轮次趋势点（时间、tokens、cache
 
 #### 技术选型
 
-- **沿用 WaLiAPI 前端栈（React 19）自绘 SVG**，不引入 reactflow/d3：节点为 absolutely-positioned div 卡片，连线为铺底 `<svg>` 的 `<path>`（三次贝塞尔），`ResizeObserver` + `getBoundingClientRect` 计算端点，`requestAnimationFrame` 驱动粒子（`getPointAtLength`）。与 magpie 方案同构，量级可控（预计 ~600 行组件）。
+- **沿用 LLMAPI 前端栈（React 19）自绘 SVG**，不引入 reactflow/d3：节点为 absolutely-positioned div 卡片，连线为铺底 `<svg>` 的 `<path>`（三次贝塞尔），`ResizeObserver` + `getBoundingClientRect` 计算端点，`requestAnimationFrame` 驱动粒子（`getPointAtLength`）。与 magpie 方案同构，量级可控（预计 ~600 行组件）。
 - 新增事件经 `event_bridge.rs` 统一出口（桌面 Webview 与 Web SSE 已统一），前端 `runtime.listen` 订阅，零新增通道。
 
 ---
@@ -188,7 +188,7 @@ get_context_trend(session/trace)   → 轮次趋势点（时间、tokens、cache
 
 ## 5. 待确认决策点
 
-1. 分类名是否采用参考图中文口径（系统提示词/工具定义/用户消息/注入内容/技能注入/助手消息/工具结果）？技能注入（skills）在 WaLiAPI 无对应概念，建议并入 injected。
+1. 分类名是否采用参考图中文口径（系统提示词/工具定义/用户消息/注入内容/技能注入/助手消息/工具结果）？技能注入（skills）在 LLMAPI 无对应概念，建议并入 injected。
 2. `log_attempts` 是否需要记录每次尝试的请求体摘要（便于排查）？建议只记 HEAD 信息，正文仍走现有策略。
 3. 路由图是否需要覆盖 Auth 账号（`upstream_type=auth_account`）节点？建议渠道与 Auth 账号并列展示为右侧两类节点。
 4. TTFT 口径：首个 SSE 字节 vs 首个可见内容 token？建议用**首个可见内容**（与 magpie FirstText 一致，避免把心跳/注释帧算进去）。

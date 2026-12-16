@@ -4,7 +4,7 @@
 
 ## objective
 
-让 Codex CLI 通过 WaLiAPI 调用 Grok 模型时，不再因为 grok 把整数参数写成浮点
+让 Codex CLI 通过 LLMAPI 调用 Grok 模型时，不再因为 grok 把整数参数写成浮点
 （`{"yield_time_ms":4000.0}`）而在本地反序列化失败。
 
 ## 现象与证据

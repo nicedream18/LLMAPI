@@ -35,7 +35,7 @@ async fn create_wiki_project(state: &AppState, name: &str) -> String {
     let repo = WikiRepository::new(state.db.pool.clone());
     let id = uuid::Uuid::new_v4().to_string();
     let input: CreateProjectInput = serde_json::from_value(json!({ "name": name })).unwrap();
-    repo.create_project_with_id(&id, &input, "/tmp/waliapi-test-wiki")
+    repo.create_project_with_id(&id, &input, "/tmp/llmapi-test-wiki")
         .await
         .unwrap();
     id
@@ -219,7 +219,7 @@ async fn wiki_asset_route_serves_by_token_and_rejects_traversal() {
     // 无任何 Bearer 也应能命中 assets 路由（<img> 无法携带凭据），返回 404 而非 401/403。
     for path in [
         "/api/wiki/projects/asset-p/assets/no-such-token/page-1.jpg",
-        "/api/wiki/projects/asset-p/assets/..%2F..%2Fwaliapi.db/x",
+        "/api/wiki/projects/asset-p/assets/..%2F..%2Fllmapi.db/x",
         "/api/wiki/projects/asset-p/assets/t/../../etc/passwd",
     ] {
         let response = app

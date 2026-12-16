@@ -80,8 +80,8 @@ playwright-report/
 /logs-chips-*.png
 
 # 本地构建/使用笔记
-/waliapi_build_complete_*.md
-/waliapi_usage_guide_*.md
+/llmapi_build_complete_*.md
+/llmapi_usage_guide_*.md
 
 # Local coursework and build evidence
 /course/

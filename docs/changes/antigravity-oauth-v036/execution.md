@@ -12,7 +12,7 @@
 
 ## 实现
 
-- 内置公开 Antigravity client material；`WALIAPI_ANTIGRAVITY_CLIENT_ID` 与 `WALIAPI_ANTIGRAVITY_CLIENT_SECRET` 仍可覆盖。
+- 内置公开 Antigravity client material；`LLMAPI_ANTIGRAVITY_CLIENT_ID` 与 `LLMAPI_ANTIGRAVITY_CLIENT_SECRET` 仍可覆盖。
 - 每次浏览器登录生成独立 PKCE verifier；授权 URL 增加 S256 challenge；授权码 exchange 携带对应 verifier。
 - refresh 与授权码 exchange 都携带 client material。
 - 本地 token endpoint 测试现在拒绝缺少 client secret 或授权码 verifier 的请求，避免只验证“返回成功”而漏测请求形状。

@@ -36,7 +36,7 @@ const appVersion = packageJson.version;
 
 /** Web 管理面板：清除会话并回到登录页（桌面端不渲染入口）。 */
 function webLogout() {
-  const token = localStorage.getItem("waliapi_admin_token");
+  const token = localStorage.getItem("llmapi_admin_token");
   void fetch("/admin/api/auth/logout", {
     method: "POST",
     headers: {
@@ -44,7 +44,7 @@ function webLogout() {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   }).catch(() => {});
-  localStorage.removeItem("waliapi_admin_token");
+  localStorage.removeItem("llmapi_admin_token");
   location.assign("/login");
 }
 
@@ -65,11 +65,11 @@ export function Sidebar() {
       <div className="surface rounded-[22px] p-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_8px_16px_rgba(47,111,237,0.18)] overflow-hidden">
-            <img src="/logo.png" alt="LLMAPi" className="h-full w-full object-cover" />
+            <img src="/logo.png" alt="LLMAPI" className="h-full w-full object-cover" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[20px] font-bold tracking-[-0.04em] text-slate-900 leading-none">LLMAPi</div>
+              <div className="text-[20px] font-bold tracking-[-0.04em] text-slate-900 leading-none">LLMAPI</div>
               <span className="text-xs text-slate-500">v{appVersion}</span>
             </div>
             <div className="mt-1.5 text-[11px] font-medium text-slate-500">AI 网关 · 统一模型配置和负载</div>

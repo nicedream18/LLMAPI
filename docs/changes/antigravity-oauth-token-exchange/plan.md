@@ -20,11 +20,11 @@
 - 浏览器授权和 localhost callback 已完成，但 `GeminiLogin::exchange_code` 默认仅发送 `client_id`，未发送 client secret。
 - `parse_token_response` 将 Google 非 2xx 响应统一隐藏为 `TokenExchangeFailed`，因此 UI 只显示泛化错误。
 - 本机 `/Applications/Antigravity.app/Contents/Resources/bin/language_server` 含有官方 Antigravity client ID 与对应 OAuth client secret material；官方 auth log 的授权 URL 使用同一 client ID、scope 与 localhost callback。
-- 官方 Antigravity OAuth token exchange/refresh 在部分 client 配置下需要 client secret；WaLiAPI 只在用户运行时设置环境变量时附带 secret，仓库和安装包不内置该敏感值。
+- 官方 Antigravity OAuth token exchange/refresh 在部分 client 配置下需要 client secret；LLMAPI 只在用户运行时设置环境变量时附带 secret，仓库和安装包不内置该敏感值。
 
 ## approved design decisions
 
-1. 不在仓库或安装包中内置 client secret；`WALIAPI_ANTIGRAVITY_CLIENT_SECRET` 仅作为运行时可选注入，满足自定义部署。
+1. 不在仓库或安装包中内置 client secret；`LLMAPI_ANTIGRAVITY_CLIENT_SECRET` 仅作为运行时可选注入，满足自定义部署。
 2. authorization-code exchange 和 refresh 仅在运行时提供 secret 时附带 `client_secret`，两条 Google token endpoint 路径保持一致。
 3. 对非 2xx token exchange 响应仅提取安全的 `error` / `error_description` 字段写入脱敏日志，不记录敏感凭据；用户可见文案继续保持稳定。
 4. 保持现有 payload、回调、取消、refresh 错误分类和前端 API contract。
@@ -40,7 +40,7 @@
 2. 为默认 credentials 与 token form 补充回归测试。
 3. 增加安全的 token exchange 非 2xx 诊断日志。
 4. 运行 Rust/前端构建、格式和 diff 检查。
-5. 重新打包并安装 `/Applications/WaLiAPI.app`，记录构建限制或验证结果。
+5. 重新打包并安装 `/Applications/LLMAPI.app`，记录构建限制或验证结果。
 
 ## acceptance criteria
 

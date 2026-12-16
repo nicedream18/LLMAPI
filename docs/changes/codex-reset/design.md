@@ -2,7 +2,7 @@
 
 **状态**：已实现（2026-10-02 复核）
 **日期**：2026-10-02
-**范围**：WaLiAPI 已登录 Codex Auth 账号的重置卡查询、选择、消费、额度回读与官方页面降级。
+**范围**：LLMAPI 已登录 Codex Auth 账号的重置卡查询、选择、消费、额度回读与官方页面降级。
 
 本文件是本功能开发的架构约束。实现过程中若必须改变任一决策，应先更新本文件和计划中的验收条件，再修改代码。
 
@@ -38,7 +38,7 @@ POST https://chatgpt.com/backend-api/wham/rate-limit-reset-credits/consume
 https://chatgpt.com/codex/settings/usage
 ```
 
-官方页面只作为用户人工核对和降级入口，不由 WaLiAPI 自动点击，不注入 OAuth token，不读取浏览器 Cookie。
+官方页面只作为用户人工核对和降级入口，不由 LLMAPI 自动点击，不注入 OAuth token，不读取浏览器 Cookie。
 
 ### ADR-R2：能力挂在 Codex provider，不污染通用 provider 语义
 

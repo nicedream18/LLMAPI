@@ -75,7 +75,7 @@
 5. 实现两个方向的 SSE byte parser 与 per-request state。
 6. 删除任何随机模型映射；codec 只使用 PreparedAttempt 传入模型。
 7. 对现有 `ClaudeAdaptor` 行为写回归测试，证明新 codec 修复 tools/images/SSE/finish reason。
-8. 建立 CLIProxyAPI 对照 fixture，但期望结果按 WaLiAPI fail-closed 契约，而非照搬其容错结果。
+8. 建立 CLIProxyAPI 对照 fixture，但期望结果按 LLMAPI fail-closed 契约，而非照搬其容错结果。
 
 ## 验收标准
 

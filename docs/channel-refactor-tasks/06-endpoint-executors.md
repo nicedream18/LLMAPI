@@ -58,7 +58,7 @@ Executor 输入为 PreparedAttempt 与安全 headers，输出原始上游 status
 3. 实现原生 Responses；删除入口无条件先转 Chat 的行为。
 4. 保留逐记录 legacy Responses→Chat 路径。
 5. 接入 Chat/Messages 双向 codec 与 RoutePlan groups。
-6. 实现 Ollama native executor、模型枚举和下游 Chat 转换；保持 WaLiAPI 不公开 `/api/chat`。
+6. 实现 Ollama native executor、模型枚举和下游 Chat 转换；保持 LLMAPI 不公开 `/api/chat`。
 7. 接入 stream supervisor、取消和 exactly-once finalizer。
 8. 移除 `is_native_anthropic_channel(type==claude)` 和 `get_adaptor(type)` 的生产选择职责。
 9. 为每个 preset 建 mock URL、auth header、body 和流测试。
@@ -70,7 +70,7 @@ Executor 输入为 PreparedAttempt 与安全 headers，输出原始上游 status
 - 原生 Responses 不经过 Chat codec，未知原生事件保持透传。
 - 旧 Responses→Chat 仍可用且只对标记记录生效。
 - Chat↔Messages 不支持字段 4xx、上游零调用。
-- Ollama 原生配置能参与下游 Chat 路由，但 WaLiAPI 不新增公开 Ollama endpoint。
+- Ollama 原生配置能参与下游 Chat 路由，但 LLMAPI 不新增公开 Ollama endpoint。
 - 所有 executor URL 与鉴权经 mock 验证，不访问真实付费服务。
 
 ## 测试命令

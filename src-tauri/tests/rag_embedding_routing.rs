@@ -1,10 +1,6 @@
 //! 内部建库必须与网关使用相同的模型/能力路由和端点执行器。
 use axum::{http::HeaderMap, http::StatusCode, http::Uri, Json, Router};
-use rand::SeedableRng;
-use serde_json::{json, Value};
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
-use waliapi_lib::{
+use llmapi_lib::{
     core::{
         feature_flags::FeatureFlags,
         route_plan::{authorize_and_plan, EndpointKind, PlanError},
@@ -12,6 +8,10 @@ use waliapi_lib::{
     db::{models::Channel, repository::Repository},
     services::knowledge::embedder,
 };
+use rand::SeedableRng;
+use serde_json::{json, Value};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 #[derive(Clone)]
 struct Request {

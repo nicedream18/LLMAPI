@@ -4,7 +4,7 @@ version = "0.30.1"
 edition = "2021"
 license = "MIT"
 publish = false
-description = "WaLiAPI SQLx 0.8 SQLite FFI compatibility facade"
+description = "LLMAPI SQLx 0.8 SQLite FFI compatibility facade"
 
 # 不声明 links 或 build.rs；只有官方实际包编译并链接 sqlite3。
 [dependencies]

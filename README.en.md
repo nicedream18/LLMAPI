@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="public/logo.png" width="104" alt="WaLiAPI"/>
+<img src="public/logo.png" width="104" alt="LLMAPI"/>
 
-# LLMAPi Course
+# LLMAPI
 
-For Antigravity login, set `WALIAPI_ANTIGRAVITY_CLIENT_ID` before launch and `WALIAPI_ANTIGRAVITY_CLIENT_SECRET` if required by your client.
+For Antigravity login, set `LLMAPI_ANTIGRAVITY_CLIENT_ID` before launch and `LLMAPI_ANTIGRAVITY_CLIENT_SECRET` if required by your client.
 
-Based on [WaLiAPI](https://github.com/fuzhengwei/WaLiAPI) v0.4.5 under MIT. Releases and images below are upstream builds. Build LLMAPi from this repository.
+Based on [xiaofuge’s upstream project](https://api.github.com/repositories/1304471702) v0.4.5 under the MIT license.
 
 ### Local-First LLM API Gateway · Multi-Protocol · Knowledge Base RAG · MCP Tools
 
@@ -28,9 +28,9 @@ Based on [WaLiAPI](https://github.com/fuzhengwei/WaLiAPI) v0.4.5 under MIT. Rele
 
 ---
 
-## 🧭 WaLiAPI in 30 Seconds
+## 🧭 LLMAPI in 30 Seconds
 
-The diagram below shows the complete workflow: AI applications on the left, the WaLiAPI processing pipeline in the middle (including the built-in RAG knowledge base and LLM-Wiki engine), and three kinds of upstream channels on the right — **API channels** (API-key based), **free channels** (key-free / free tier) and **account channels** (OAuth-signed-in Auth accounts).
+The diagram below shows the complete workflow: AI applications on the left, the LLMAPI processing pipeline in the middle (including the built-in RAG knowledge base and LLM-Wiki engine), and three kinds of upstream channels on the right — **API channels** (API-key based), **free channels** (key-free / free tier) and **account channels** (OAuth-signed-in Auth accounts).
 
 ```mermaid
 flowchart LR
@@ -44,7 +44,7 @@ flowchart LR
         A6["ChatBox / NextChat"]
     end
 
-    subgraph Gateway["🛡️ WaLiAPI Local Gateway  127.0.0.1:8777"]
+    subgraph Gateway["🛡️ LLMAPI Local Gateway  127.0.0.1:8777"]
         direction TB
         B["① Multi-Protocol Ingress<br/>OpenAI Chat · Responses · Anthropic"]
         C["② Security Audit<br/>Secret Scanning · Redact / Block"]
@@ -67,7 +67,7 @@ flowchart LR
         F3["👤 Account Channels (OAuth sign-in)<br/>Codex · Kimi · Antigravity<br/>Qoder · WorkBuddy · Grok"]
     end
 
-    Clients -- "Unified key<br/>sk-waliapi-*" --> B
+    Clients -- "Unified key<br/>sk-llmapi-*" --> B
     E -- "HTTPS forward" --> Channels
     Clients -. "MCP /mcp · REST /api/kb<br/>RAG retrieval · Wiki Q&A" .-> Knowledge
     Knowledge -. "Embedding / answer models<br/>via gateway routing" .-> D
@@ -78,11 +78,11 @@ flowchart LR
     style Channels fill:#f0fdf4,stroke:#34a853,color:#1a4a2c
 ```
 
-**In one sentence**: point every downstream AI app at WaLiAPI — it handles protocol translation, security auditing, load balancing and request logging, then forwards traffic to the API channels, free channels or account channels you configured. When a channel runs out of quota or fails, requests fail over to the next candidate automatically and your AI tools never notice. The built-in RAG knowledge base and LLM-Wiki engine let agents query private knowledge via MCP / REST, and their model calls reuse the same channel routing and audit trail.
+**In one sentence**: point every downstream AI app at LLMAPI — it handles protocol translation, security auditing, load balancing and request logging, then forwards traffic to the API channels, free channels or account channels you configured. When a channel runs out of quota or fails, requests fail over to the next candidate automatically and your AI tools never notice. The built-in RAG knowledge base and LLM-Wiki engine let agents query private knowledge via MCP / REST, and their model calls reuse the same channel routing and audit trail.
 
 ## 🎁 Free Channels Out of the Box
 
-Get running without spending a cent. WaLiAPI ships two kinds of free channels:
+Get running without spending a cent. LLMAPI ships two kinds of free channels:
 
 **1. Key-free built-in channels (zero configuration)**
 
@@ -117,7 +117,7 @@ Existing presets also carry free tiers: **Google Gemini** (AI Studio free tier �
 
 > 💡 Free tiers have their own rate / quota limits and return 429 when exceeded — the gateway then fails over to the next available channel automatically. Account channels signed in under **Auth Accounts** (Antigravity, Codex, Kimi, Qoder, …) can also use their built-in account quota.
 
-## 🌟 Why WaLiAPI
+## 🌟 Why LLMAPI
 
 - **🔌 One entry, many protocols** — Downstream clients connect with OpenAI Chat Completions, OpenAI Responses, or Anthropic Messages. The gateway translates bidirectionally, and upstream channels never know the difference. Run DeepSeek inside Claude Code, or Kimi inside Codex — you decide.
 - **⚖️ Never waste a token of quota** — Channels are balanced by priority and weight, each channel supports multiple API Keys with per-key weights; exhausted or failing channels fail over automatically. Quota is visible at a glance (e.g. per-model remaining quota and reset time for Antigravity accounts).
@@ -126,7 +126,6 @@ Existing presets also carry free tiers: **Google Gemini** (AI Studio free tier �
 - **🏠 Local-first, data stays yours** — Desktop app runs locally with SQLite storage; a Docker / headless server build is available for team and private deployments.
 
 - GitHub: [https://github.com/nicedream18/LLMAPI](https://github.com/nicedream18/LLMAPI)
-- Gitcode: [https://gitcode.com/fuzhengwei/WaLiAPI](https://gitcode.com/fuzhengwei/WaLiAPI)
 
 ---
 
@@ -148,36 +147,30 @@ Existing presets also carry free tiers: **Google Gemini** (AI Studio free tier �
 
 ## 🚀 Getting Started
 
-WaLiAPI offers two deployment options: **desktop app** (for individual local use) and **Docker deployment** (for teams and cloud servers).
+LLMAPI offers two deployment options: **desktop app** (for individual local use) and **Docker deployment** (for teams and cloud servers).
 
 ### Option 1: Desktop App (Recommended for individuals)
 
 #### 1. Download
 
-Download the installer for your platform from GitHub Releases:
+[LLMAPI · macOS Apple Silicon (.dmg)](https://github.com/nicedream18/LLMAPI/releases/latest)
 
-- GitHub: [https://github.com/fuzhengwei/WaLiAPI/releases](https://github.com/fuzhengwei/WaLiAPI/releases)
-
-| Platform | Format | Architecture |
-|:---|:---|:---|
-| macOS | `.dmg` | ARM64 (Apple Silicon) |
-| Windows | `.msi` / `.exe` | x64 |
-| Linux | `.deb` / `.AppImage` | x64 |
+Open the disk image and drag LLMAPI into Applications. This ad hoc signed build is not notarized. Previous data is not migrated automatically.
 
 #### 2. Add a Channel
 
-Open WaLiAPI → **Channels** → **New Channel** → fill in name, Base URL, API Key, supported models → Save. You can also paste a `curl` command to auto-fill the form, or sign in with OAuth accounts (Codex, Kimi, Grok, Antigravity, WorkBuddy) under **Auth Accounts**.
+Open LLMAPI → **Channels** → **New Channel** → fill in name, Base URL, API Key, supported models → Save. You can also paste a `curl` command to auto-fill the form, or sign in with OAuth accounts (Codex, Kimi, Grok, Antigravity, WorkBuddy) under **Auth Accounts**.
 
 #### 3. Create a Key
 
-**API Keys** → **New Key** → generates a local access token in `sk-waliapi-*` format.
+**API Keys** → **New Key** → generates a local access token in `sk-llmapi-*` format.
 
 #### 4. Connect Downstream Apps
 
 In ChatBox / NextChat / OpenAI SDK / WaLiCode, configure:
 
 - **Base URL**: `http://127.0.0.1:8777/v1`
-- **API Key**: the `sk-waliapi-...` key you created
+- **API Key**: the `sk-llmapi-...` key you created
 
 #### 5. One-Click App Config (Optional)
 
@@ -185,23 +178,23 @@ On the **App Config** page, pick an installed AI coding tool and write the gatew
 
 ### Option 2: Docker Deployment (Recommended for servers and teams)
 
-WaLIAPI ships a Docker image built for long-running Linux servers. Multi-stage build (Node/pnpm compiles the frontend, Rust compiles the server binary), non-root runtime, SQLite persisted at `/data`.
+Build the Docker image from the repository root to run LLMAPI on a Linux server. Multi-stage build (Node/pnpm compiles the frontend, Rust compiles the server binary), non-root runtime, SQLite persisted at `/data`.
 
 ```bash
-# Pull the image
-docker pull fuzhengwei/waliapi:latest
+# Build the image
+docker build -t llmapi:latest .
 
 # Generate admin tokens
-export WALIAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
-export WALIAPI_MCP_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_MCP_TOKEN="$(openssl rand -hex 32)"
 
 # Start the container
-docker run -d --name waliapi \
+docker run -d --name llmapi \
   -p 127.0.0.1:8777:8777 \
-  -v waliapi-data:/data \
-  -e WALIAPI_ADMIN_TOKEN \
-  -e WALIAPI_MCP_TOKEN \
-  fuzhengwei/waliapi:latest
+  -v llmapi-data:/data \
+  -e LLMAPI_ADMIN_TOKEN \
+  -e LLMAPI_MCP_TOKEN \
+  llmapi:latest
 
 # Verify
 curl http://127.0.0.1:8777/health
@@ -212,8 +205,8 @@ Or build from source with Docker Compose:
 ```bash
 git clone https://github.com/nicedream18/LLMAPI.git
 cd LLMAPI
-export WALIAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
-export WALIAPI_MCP_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_ADMIN_TOKEN="$(openssl rand -hex 32)"
+export LLMAPI_MCP_TOKEN="$(openssl rand -hex 32)"
 docker compose up -d --build
 curl http://127.0.0.1:8777/health
 ```
@@ -222,12 +215,12 @@ curl http://127.0.0.1:8777/health
 
 | Variable | Description | Default |
 |:---|:---|:---|
-| `WALIAPI_SERVER_HOST` | Listen address | `0.0.0.0` (Docker) / `127.0.0.1` (desktop) |
-| `WALIAPI_SERVER_PORT` | Listen port | `8777` |
-| `WALIAPI_DATA_DIR` | Data directory (SQLite + KB index) | `/data` |
-| `WALIAPI_ADMIN_TOKEN` | Admin token for KB/Wiki REST management (`/api/kb`, `/api/wiki`) (≥32 chars, Bearer) | — |
-| `WALIAPI_MCP_TOKEN` | MCP endpoint token (≥32 chars, must differ from admin) | — |
-| `WALIAPI_PUBLIC_URL` | Public URL (used when generating client configs) | — |
+| `LLMAPI_SERVER_HOST` | Listen address | `0.0.0.0` (Docker) / `127.0.0.1` (desktop) |
+| `LLMAPI_SERVER_PORT` | Listen port | `8777` |
+| `LLMAPI_DATA_DIR` | Data directory (SQLite + KB index) | `/data` |
+| `LLMAPI_ADMIN_TOKEN` | Admin token for KB/Wiki REST management (`/api/kb`, `/api/wiki`) (≥32 chars, Bearer) | — |
+| `LLMAPI_MCP_TOKEN` | MCP endpoint token (≥32 chars, must differ from admin) | — |
+| `LLMAPI_PUBLIC_URL` | Public URL (used when generating client configs) | — |
 
 Compose binds only to `127.0.0.1` by default. For public exposure, terminate TLS with Caddy or Nginx and reverse-proxy to `127.0.0.1:8777` (example: [`deploy/caddy/Caddyfile.example`](deploy/caddy/Caddyfile.example)). A systemd deployment guide is available in the [Chinese README](README.md).
 
@@ -235,7 +228,7 @@ Compose binds only to `127.0.0.1` by default. For public exposure, terminate TLS
 
 ## 🔄 How It Works
 
-WaLiAPI sits between downstream AI applications and upstream model providers, doing protocol translation, load balancing, security auditing and request logging. It also ships a knowledge base engine, a Wiki knowledge engine and an MCP Server so AI agents can query private knowledge directly.
+LLMAPI sits between downstream AI applications and upstream model providers, doing protocol translation, load balancing, security auditing and request logging. It also ships a knowledge base engine, a Wiki knowledge engine and an MCP Server so AI agents can query private knowledge directly.
 
 ### Request Flow
 
@@ -250,9 +243,9 @@ graph TD
         A6[ChatBox / NextChat]
     end
 
-    Downstream -->|"OpenAI / Anthropic / Responses protocols<br/>Authorization: Bearer sk-waliapi-*"| Gateway
+    Downstream -->|"OpenAI / Anthropic / Responses protocols<br/>Authorization: Bearer sk-llmapi-*"| Gateway
 
-    subgraph Gateway[WaLiAPI Local Gateway]
+    subgraph Gateway[LLMAPI Local Gateway]
         B[Protocol Translation Layer<br/>OpenAI Chat · Responses · Anthropic<br/>bidirectional]
         C[Security Audit Engine<br/>risk scanning · redact/block · rules]
         D[Channel Dispatcher<br/>priority+weight · failover · model mapping]
@@ -282,7 +275,7 @@ flowchart TD
     A[User uploads document] --> B[Document parser<br/>Markdown / Code / PDF / JSON / YAML]
     B --> C[tree-sitter symbol extraction<br/>functions / classes / structs / interfaces]
     C --> D[Smart chunker<br/>sliding window + overlap · symbol-aware]
-    D --> E[Embedding engine<br/>reuses WaLiAPI channel routing]
+    D --> E[Embedding engine<br/>reuses LLMAPI channel routing]
     E --> F
 
     subgraph F[Storage + Index]
@@ -299,7 +292,7 @@ flowchart TD
 <details>
 <summary>🔗 MCP Tool Service</summary>
 
-WaLiAPI ships a built-in MCP (Model Context Protocol) Server on the `/mcp` endpoint exposing **29 tools** (13 knowledge base + 16 Wiki), compatible with any MCP-capable AI agent via Streamable HTTP + SSE.
+LLMAPI ships a built-in MCP (Model Context Protocol) Server on the `/mcp` endpoint exposing **29 tools** (13 knowledge base + 16 Wiki), compatible with any MCP-capable AI agent via Streamable HTTP + SSE.
 
 KB tools (13): semantic search, RAG Q&A, document read, KB CRUD, document upload/delete, index management, multi-source import.
 Wiki tools (16): project CRUD, page CRUD, search, Q&A, tags, knowledge graph, source management, ingestion.
@@ -320,7 +313,7 @@ Wiki tools (16): project CRUD, page CRUD, search, Q&A, tags, knowledge graph, so
 
 ### 🔑 Key Management
 
-- `sk-waliapi-*` local access keys for downstream apps
+- `sk-llmapi-*` local access keys for downstream apps
 - Quota limits, enable/disable, per-key stats
 
 ### 📊 Dashboard
@@ -372,15 +365,15 @@ Wiki tools (16): project CRUD, page CRUD, search, Q&A, tags, knowledge graph, so
 
 ## 🔗 Multi-Protocol Access
 
-WaLiAPI translates protocols at the gateway: multi-protocol ingress, unified egress — upstream channels stay unaware.
+LLMAPI translates protocols at the gateway: multi-protocol ingress, unified egress — upstream channels stay unaware.
 
 | Protocol | Endpoint | Auth | Notes |
 |:---|:---|:---|:---|
-| **OpenAI Chat Completions** | `POST /v1/chat/completions` | `Authorization: Bearer sk-waliapi-*` | Standard compatible, streaming supported |
-| **OpenAI Responses** | `POST /v1/responses` | `Authorization: Bearer sk-waliapi-*` | Bidirectional Responses conversion |
-| **Anthropic Messages** | `POST /v1/messages` | `x-api-key: sk-waliapi-*` | Anthropic protocol with header conversion |
-| **OpenAI Embeddings** | `POST /v1/embeddings` | `Authorization: Bearer sk-waliapi-*` | Embeddings, reused by the knowledge base |
-| **Model List** | `GET /v1/models` | `Authorization: Bearer sk-waliapi-*` | Aggregates channels + auth accounts |
+| **OpenAI Chat Completions** | `POST /v1/chat/completions` | `Authorization: Bearer sk-llmapi-*` | Standard compatible, streaming supported |
+| **OpenAI Responses** | `POST /v1/responses` | `Authorization: Bearer sk-llmapi-*` | Bidirectional Responses conversion |
+| **Anthropic Messages** | `POST /v1/messages` | `x-api-key: sk-llmapi-*` | Anthropic protocol with header conversion |
+| **OpenAI Embeddings** | `POST /v1/embeddings` | `Authorization: Bearer sk-llmapi-*` | Embeddings, reused by the knowledge base |
+| **Model List** | `GET /v1/models` | `Authorization: Bearer sk-llmapi-*` | Aggregates channels + auth accounts |
 | **Health** | `GET /health` | none | Liveness probe |
 | **MCP** | `POST /mcp` / `GET /mcp` | — | MCP Streamable HTTP + SSE |
 | **Knowledge Base API** | `/api/kb/*` | — | KB CRUD, search, RAG |
@@ -389,7 +382,7 @@ Quick test with curl:
 
 ```bash
 curl http://127.0.0.1:8777/v1/chat/completions \
-  -H "Authorization: Bearer sk-waliapi-xxxx" \
+  -H "Authorization: Bearer sk-llmapi-xxxx" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-4o",
@@ -414,7 +407,7 @@ curl http://127.0.0.1:8777/v1/chat/completions \
 ## 📁 Project Structure
 
 ```
-WaLiAPI/
+LLMAPI/
 ├── src/                      # Frontend source (desktop + web panel reuse)
 │   ├── pages/                # 9 pages: Dashboard / Channels / AuthChannels / ApiKeys / Logs
 │   │                         #   / KnowledgeBase / Usage / Settings / AppConfig
@@ -424,8 +417,8 @@ WaLiAPI/
 ├── web/                      # Web admin panel (pnpm sub-package, @app alias reuses ../src)
 ├── src-tauri/                # Rust backend
 │   ├── src/
-│   │   ├── main.rs           # Desktop entry (default-run = "waliapi")
-│   │   ├── bin/waliapi-web.rs # Headless server entry
+│   │   ├── main.rs           # Desktop entry (default-run = "llmapi")
+│   │   ├── bin/llmapi-web.rs # Headless server entry
 │   │   ├── server/           # Axum HTTP server: router, handlers, admin, event bridge
 │   │   ├── core/             # Core dispatch: proxy, dispatcher, route plan, stream supervisor
 │   │   ├── endpoint_executor/# Endpoint executors (request driver, SSE, token estimation)
@@ -446,17 +439,17 @@ WaLiAPI/
 
 ## 🛡️ Security Boundary & Threat Model
 
-WaLiAPI is designed **local / intranet first**. Read this section before deploying publicly.
+LLMAPI is designed **local / intranet first**. Read this section before deploying publicly.
 
 **Credentials & permissions**:
 
 | Purpose | Credential |
 |:---|:---|
-| Data plane `/v1/*` | `sk-waliapi-*` gateway keys |
+| Data plane `/v1/*` | `sk-llmapi-*` gateway keys |
 | Web admin panel | Admin login session (initial password generated on first start, stored in `INITIAL_PASSWORD` file and deleted after first login) |
-| KB/Wiki management REST | `WALIAPI_ADMIN_TOKEN` (≥32 chars) |
+| KB/Wiki management REST | `LLMAPI_ADMIN_TOKEN` (≥32 chars) |
 | RAG REST / MCP queries | API Keys authorized for the knowledge base |
-| MCP admin tools / Wiki / SSE | `WALIAPI_MCP_TOKEN` (≥32 chars, must differ from admin token) |
+| MCP admin tools / Wiki / SSE | `LLMAPI_MCP_TOKEN` (≥32 chars, must differ from admin token) |
 
 **Plaintext key storage (disclosure)**: upstream channel keys and gateway API keys are stored **in plaintext** in the local SQLite data directory — filesystem permissions are the security boundary; static encryption is not provided. Channel export files contain plaintext keys (the UI warns explicitly).
 
@@ -464,7 +457,7 @@ WaLiAPI is designed **local / intranet first**. Read this section before deployi
 
 **CORS scope**: permissive CORS (`Access-Control-Allow-Origin: *`) applies **only** to data-plane gateway routes (API-key authenticated `/v1/*`). Admin, KB/Wiki REST and MCP endpoints carry no permissive CORS; the admin panel adds CSRF protection.
 
-**Public deployment advice**: Docker binds only to `127.0.0.1` by default; terminate TLS with Caddy/Nginx, inject strong `WALIAPI_ADMIN_TOKEN` / `WALIAPI_MCP_TOKEN`, never strip auth headers in the proxy, and keep a single instance (SQLite does not support multi-writer).
+**Public deployment advice**: Docker binds only to `127.0.0.1` by default; terminate TLS with Caddy/Nginx, inject strong `LLMAPI_ADMIN_TOKEN` / `LLMAPI_MCP_TOKEN`, never strip auth headers in the proxy, and keep a single instance (SQLite does not support multi-writer).
 
 ---
 
@@ -507,8 +500,8 @@ The full release history (in Chinese) is maintained in the [main README](README.
 - ✨ **Wiki PDF ingestion fixed end-to-end** (PR #159, @freakojc): rewritten `services/wiki/ingest.rs`, enhanced OCR rendering; API Keys can now be granted fine-grained knowledge-base / Wiki access; per-feature reasoning temperature for RAG and Wiki Q&A; modular ingest progress state
 - ✨ **Observability & dashboard**: request-intent classification (`prompt_classify.rs`), new `RouteMapCard` routing-map and `TokenHeatmap` components on the Dashboard
 - ✨ **API log client identification**: downstream clients (Claude Code / Codex / ChatBox …) are recognized from request signatures, stored, and filterable in the Logs page
-- 🐛 **Old-WebKit gradient compatibility fix (ADR 0002)**: `bg-gradient-to-*` emitted `in oklab` interpolation syntax that old WKWebView silently drops, blanking gradient backgrounds (e.g. the WaLiAPI gateway icon on the Route Map card); fixed once in `App.css` for the whole codebase
-- 📝 **Multilingual README**: new "WaLiAPI in 30 Seconds" Mermaid diagram, English and Japanese versions with a language switcher
+- 🐛 **Old-WebKit gradient compatibility fix (ADR 0002)**: `bg-gradient-to-*` emitted `in oklab` interpolation syntax that old WKWebView silently drops, blanking gradient backgrounds (e.g. the LLMAPI gateway icon on the Route Map card); fixed once in `App.css` for the whole codebase
+- 📝 **Multilingual README**: new "LLMAPI in 30 Seconds" Mermaid diagram, English and Japanese versions with a language switcher
 - 🔧 **Version bump to 0.4.2** (package.json / Cargo.toml / tauri.conf.json / Cargo.lock)
 
 </details>
@@ -517,10 +510,10 @@ The full release history (in Chinese) is maintained in the [main README](README.
 
 ## 👥 Contributors
 
-> WaLiAPI is built by a passionate open-source community. Thanks to the following developers (sorted by contributions). The detailed table (in Chinese) is in the [main README](README.md#-贡献者).
+> LLMAPI is built by a passionate open-source community. Thanks to the following developers (sorted by contributions). The detailed table (in Chinese) is in the [main README](README.md#-贡献者).
 
-<a href="https://github.com/fuzhengwei/WaLiAPI/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=fuzhengwei/WaLiAPI"  alt="Contributors"/>
+<a href="https://github.com/nicedream18/LLMAPI/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=nicedream18/LLMAPI"  alt="Contributors"/>
 </a>
 
 ---
@@ -529,10 +522,10 @@ The full release history (in Chinese) is maintained in the [main README](README.
 
 [MIT](./LICENSE)
 
-You are free to use WaLiAPI commercially, personally, and to modify and redistribute it, provided the original copyright and license notices are retained. See the [Chinese README](README.md#-license) for the detailed permission table.
+You are free to use LLMAPI commercially, personally, and to modify and redistribute it, provided the original copyright and license notices are retained. See the [Chinese README](README.md#-license) for the detailed permission table.
 
 ---
 
 <div align="center">
-  <sub>Built with ❤️ by the WaLiAPI community</sub>
+  <sub>Built with ❤️ by the LLMAPI community</sub>
 </div>

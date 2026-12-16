@@ -1,13 +1,13 @@
 //! 导入失败后恢复渠道配置，再次导入相同文件应可恢复；有效文档仍去重。
 use axum::{routing::post, Json, Router};
-use serde_json::json;
-use sqlx::SqlitePool;
-use waliapi_lib::{
+use llmapi_lib::{
     db::repository::Repository,
     server::event_bridge::EventSink,
     services::knowledge::{importer, repository::KbRepository, retriever},
     settings_store::SettingsStore,
 };
+use serde_json::json;
+use sqlx::SqlitePool;
 
 async fn pool() -> SqlitePool {
     let pool = sqlx::sqlite::SqlitePoolOptions::new()

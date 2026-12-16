@@ -52,7 +52,7 @@ const POLL_INTERVAL_SECS: u64 = 2;
 /// 设备码轮询上限（与官方 CLI 的 5 分钟窗口对齐：2s × 150）。
 const POLL_MAX_ATTEMPTS: u32 = 150;
 
-const USER_AGENT: &str = "WaLiAPI";
+const USER_AGENT: &str = "LLMAPI";
 
 /// Qoder 区域配置。两区都支持浏览器设备码登录（CN 链路经官方客户端抓包
 /// 验证：授权页 qoder.cn/device/selectAccounts + openapi.qoder.com.cn

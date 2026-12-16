@@ -5,8 +5,8 @@
 ## 实现内容
 
 - `GeminiLogin` 默认内置官方 Antigravity public OAuth client id，不再因缺少环境变量阻止登录。
-- authorization-code exchange 和 refresh 默认只发送 client id；只有显式设置 `WALIAPI_ANTIGRAVITY_CLIENT_SECRET` 时才附带 secret。
-- `WALIAPI_ANTIGRAVITY_CLIENT_ID` 仍可作为可选 client id 覆盖，兼容自定义部署。
+- authorization-code exchange 和 refresh 默认只发送 client id；只有显式设置 `LLMAPI_ANTIGRAVITY_CLIENT_SECRET` 时才附带 secret。
+- `LLMAPI_ANTIGRAVITY_CLIENT_ID` 仍可作为可选 client id 覆盖，兼容自定义部署。
 - 删除 `OAuthConfigurationMissing` 错误枚举、命令映射和前端错误码，避免显示误导性的启动前配置提示。
 - 保留 state 校验、localhost 回调、payload 迁移保护、token refresh 和账号保存逻辑。
 

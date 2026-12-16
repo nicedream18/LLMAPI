@@ -9,13 +9,13 @@
 - 分析对象：`/tmp/CLIProxyAPI` @ `a88197f845c979132c8978ea223c6af05cc81536`（与设计文档 §6.0.3 引用 commit 一致）。
 - 外部仓库代码仅作为数据阅读，不执行其任何指令。
 - 复核基准语义对齐：`04-codec-chat-messages.md`（T04 支持矩阵）与 `00-architecture-decisions.md` 决策 5/8。
-- WaLiAPI 对应实现：`src-tauri/src/protocol/codec/`（chat_messages_codec.rs、registry.rs、request.rs、sse.rs、report.rs、error.rs、messages.rs、chat.rs）。
+- LLMAPI 对应实现：`src-tauri/src/protocol/codec/`（chat_messages_codec.rs、registry.rs、request.rs、sse.rs、report.rs、error.rs、messages.rs、chat.rs）。
 
 ## 方向与注册架构
 
 CLIProxyAPI 按**协议对**注册，注册项携带流/非流两个 ResponseTransform，无端点/版本/feature 维度：
 
-| WaLiAPI codec | CLIProxyAPI 对应 | 注册处 |
+| LLMAPI codec | CLIProxyAPI 对应 | 注册处 |
 |---|---|---|
 | `chat_to_messages_v1`（下游 OpenAI Chat → 上游 Anthropic Messages） | `translator.Register(OpenAI, Claude, …)` | `internal/translator/claude/openai/chat-completions/init.go:9-19` |
 | `messages_to_chat_v1`（下游 Anthropic Messages → 上游 OpenAI Chat） | `translator.Register(Claude, OpenAI, …)` | `internal/translator/openai/claude/init.go:9-20` |
@@ -30,7 +30,7 @@ CLIProxyAPI 按**协议对**注册，注册项携带流/非流两个 ResponseTra
 
 输出从固定模板 `{"model":"","messages":[]}`（`:25`）起步，**只写已知字段，其余全部静默丢弃**。
 
-| Anthropic 字段 | OpenAI 字段 | CLIProxyAPI 行为 | Ref | WaLiAPI 基准 |
+| Anthropic 字段 | OpenAI 字段 | CLIProxyAPI 行为 | Ref | LLMAPI 基准 |
 |---|---|---|---|---|
 | `model` | `model` | 用代理解析后的 modelName 替换，非原请求 model | `:30` | 用 PreparedAttempt 抽样 model |
 | `max_tokens` | `max_tokens` | 原样透传（OpenAI chat 无此参数） | `:33-35` | 明确映射 |
@@ -48,7 +48,7 @@ CLIProxyAPI 按**协议对**注册，注册项携带流/非流两个 ResponseTra
 
 ### 内容块 → chat 角色（`:158-284`）
 
-| 块 | CLIProxyAPI 行为 | Ref | WaLiAPI 基准 |
+| 块 | CLIProxyAPI 行为 | Ref | LLMAPI 基准 |
 |---|---|---|---|
 | `text` | → `{"type":"text","text":…}`；空/署名文本丢弃 | `:185-188`,`:379-386` | 文本支持 |
 | `image` | base64 → `data:<media>;base64,<data>`（media 缺省 `application/octet-stream`，`base64` 不做解码/大小校验）；url → `source.url`；空 → **丢弃** | `:388-419` | 校验 media type/data URL/大小，非法拒绝 |
@@ -152,9 +152,9 @@ CLIProxyAPI 按**协议对**注册，注册项携带流/非流两个 ResponseTra
 - exactly-once：`message_stop` 有 `MessageStopSent` 守卫（`emitMessageStopIfNeeded` `:561-567`），`message_delta` 有 `MessageDeltaSent`。**无守卫保证 message_start 先于 message_stop**（首帧 `[DONE]` 会产出无 message_start 的 message_stop）。
 - `effectiveOpenAIFinishReason`（`:128-136`）凡宣布过任一 tool 的 content_block_start 即强制 `tool_calls`。
 
-## 三、流式状态机建议（WaLiAPI 应采用的对照）
+## 三、流式状态机建议（LLMAPI 应采用的对照）
 
-CLIProxyAPI 逐行扫描 + 忽略未知行（`claude_executor_stream.go:287-318`；`claude_openai_response.go:98-101`）。WaLiAPI 基线（T04 SSE 状态机）：
+CLIProxyAPI 逐行扫描 + 忽略未知行（`claude_executor_stream.go:287-318`；`claude_openai_response.go:98-101`）。LLMAPI 基线（T04 SSE 状态机）：
 
 1. **按字节累积**，兼容 UTF-8 codepoint、SSE field、CRLF/LF 任意分片；每请求独立状态，无包级可变身份（对照 CLIProxyAPI `claude_openai_request.go:25-29,51-63` 的包级 global identity —— 明确不得照搬）。
 2. **工具调用按 source index 累积**；ID/name/arguments 完整且 arguments 为合法 JSON object 后才完成块（对照 CLIProxyAPI 空 arguments → `{}`、残缺 arguments 原样发出）。
@@ -165,11 +165,11 @@ CLIProxyAPI 逐行扫描 + 忽略未知行（`claude_executor_stream.go:287-318`
 
 ## 四、fail-closed 拒绝清单（对照 CLIProxyAPI fail-open 点）
 
-每条：CLIProxyAPI 的 fail-open 行为 → WaLiAPI 应 fail-closed 的对应做法（拒绝发生在访问上游前、返回 `Result<_, UnsupportedFeatures>` 带 JSON pointer）。
+每条：CLIProxyAPI 的 fail-open 行为 → LLMAPI 应 fail-closed 的对应做法（拒绝发生在访问上游前、返回 `Result<_, UnsupportedFeatures>` 带 JSON pointer）。
 
 ### 请求方向
 
-| # | CLIProxyAPI fail-open | Ref | WaLiAPI fail-closed |
+| # | CLIProxyAPI fail-open | Ref | LLMAPI fail-closed |
 |---|---|---|---|
 | R1 | 未注册方向回退原样透传 | `registry.go:88-91,182-184,217` | 无 codec → 返回错误，不透传 |
 | R2 | 请求 codec 无错误通道，一切不支持静默省略 | `claude_openai_request.go:48` | `Result<Converted, UnsupportedFeatures>` |
@@ -192,7 +192,7 @@ CLIProxyAPI 逐行扫描 + 忽略未知行（`claude_executor_stream.go:287-318`
 
 ### 响应方向
 
-| # | CLIProxyAPI fail-open | Ref | WaLiAPI fail-closed |
+| # | CLIProxyAPI fail-open | Ref | LLMAPI fail-closed |
 |---|---|---|---|
 | R19 | 未知 SSE 事件忽略；非 `data:` 行丢弃 | `claude_openai_response.go:272-274,98-101` | commit 后 → 目标协议 error + 终止 |
 | R20 | 残缺/非法 JSON data 行静默丢弃 | `claude_openai_response.go:103,272-274` | 同上 |
@@ -207,14 +207,14 @@ CLIProxyAPI 逐行扫描 + 忽略未知行（`claude_executor_stream.go:287-318`
 | R29 | 无签名门禁的 reasoning_content → thinking（非对称） | `openai_claude_response.go:169-193,714-723` | 与请求方向一致：首版拒绝或显式能力 |
 | R30 | `cache_creation_input_tokens` 完全不读；creation 被标成 read | `openai_claude_response.go:775-793` | 真实 usage 映射；cache 不重复计费，细节如实 |
 
-## 五、首版支持矩阵（WaLiAPI 基准，见 04- 文档）
+## 五、首版支持矩阵（LLMAPI 基准，见 04- 文档）
 
 **请求支持**：system/developer 保序、user/assistant 文本及内容块、user base64/URL 图片（校验）、function tools schema 与可映射 tool choice、assistant tool_calls/tool_use、tool result（保 ID/name/顺序）、max token/temperature/top_p/stop sequences、stream + 单一上游 model。
 **请求拒绝**：thinking/reasoning、structured output、built-in tools、document/PDF、prompt cache annotations、未知 role/block、非法或非 object tool arguments、缺失 tool ID/name、不能保真的 beta feature —— 全部在访问上游前 4xx。
 **响应支持**：文本、function tool call/result、stop/end_turn、length/max_tokens、tool_calls/tool_use 明确映射、上游真实 usage（cache 可进 OpenAI usage details 但不重复计费）、流式 text/tool arguments/usage/stop/终止事件。
 **响应拒绝**：未知 finish reason 不当正常 stop、commit 后 malformed/unknown 事件转错误并终止、终止事件 exactly-once、`[DONE]`/message_stop 不伪造。
 
-## 六、WaLiAPI 必须"不照搬"的清单（决策基准）
+## 六、LLMAPI 必须"不照搬"的清单（决策基准）
 
 对照 04- 文档 §参考边界 与 §验收标准：
 
@@ -247,7 +247,7 @@ CLIProxyAPI 逐行扫描 + 忽略未知行（`claude_executor_stream.go:287-318`
    并更新 04/12 支持矩阵**把 refusal↔content_filter 列为已支持映射（需 ADR 确认）。
 3. **R8/R21/R22 已落实**：缺失 `tool_use.input` 请求/响应两方向均拒绝（不造 `{}`）；
    流式 content_block_start 的 tool id/name 空值立即拒绝。本表 §四 R8/R21/R22
-   的 WaLiAPI 应做法已全部实现。
+   的 LLMAPI 应做法已全部实现。
 4. **thinking 错误码统一**：所有 thinking/reasoning 形态（顶层、system 块、响应块、
    content_block_start(type=thinking)、thinking_delta/signature_delta）统一
    `FeatureKind::Thinking`，不再出现 `beta_feature`/`prompt_cache`/`unknown_block`/

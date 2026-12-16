@@ -29,10 +29,10 @@ export function LoginPage() {
       <div className="surface w-full max-w-sm rounded-[24px] p-8">
         <div className="mb-8 flex flex-col items-center gap-3">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-[0_8px_16px_rgba(47,111,237,0.18)] overflow-hidden">
-            <img src="/logo.png" alt="WaLiAPI" className="h-full w-full object-cover" />
+            <img src="/logo.png" alt="LLMAPI" className="h-full w-full object-cover" />
           </div>
           <div className="text-center">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">WaLiAPI</h1>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900">LLMAPI</h1>
             <p className="mt-1 text-xs text-slate-500">Web 管理面板登录</p>
           </div>
         </div>

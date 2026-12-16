@@ -15,7 +15,7 @@ pub const WORKBUDDY_WEBSITE_BASE: &str = "https://www.workbuddy.cn";
 pub const WORKBUDDY_LOGIN_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 pub const WORKBUDDY_HTTP_TIMEOUT: Duration = Duration::from_secs(30);
 pub const WORKBUDDY_POLL_INTERVAL: u64 = 1;
-const WORKBUDDY_USER_AGENT: &str = "WorkBuddy/5.8.2 WaLiAPI";
+const WORKBUDDY_USER_AGENT: &str = "WorkBuddy/5.8.2 LLMAPI";
 const WORKBUDDY_PLUGIN_VERSION: &str = "5.8.2";
 
 const AUTH_STATE_PATH: &str = "/v2/plugin/auth/state?platform=workbuddy";

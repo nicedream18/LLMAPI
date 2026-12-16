@@ -1,8 +1,8 @@
-use serde_json::json;
-use waliapi_lib::db::{
+use llmapi_lib::db::{
     models::{AuthAccountUpsert, ModelState, ModelStates, QuotaState},
     repository::Repository,
 };
+use serde_json::json;
 
 async fn fresh_db() -> sqlx::SqlitePool {
     let pool = sqlx::sqlite::SqlitePoolOptions::new()

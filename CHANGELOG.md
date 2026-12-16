@@ -91,8 +91,8 @@
 
 ### 文档与其他
 
-- 🐛 **旧版 WebKit 渐变兼容修复（ADR 0002）**：Tailwind v4 给 `bg-gradient-to-*` 编译出 `in oklab` 颜色空间插值语法（WebKit 16.4 起支持），旧版 WKWebView 解析失败静默丢弃整条 `background-image`，导致仪表盘「网关路由」WaLiAPI 图标盒蓝色渐变丢失、白色图标不可见；在 `App.css` 以未分层 CSS 重定义渐变方向变量剥离 `in oklab`，全库 10+ 文件的渐变一次性修复（详见 `docs/adr/0002`）
-- 📝 **README 多语言化**：主文档顶部新增「30 秒看懂 WaLiAPI」Mermaid 架构图与产品化 Hero；新增英文（`README.en.md`）与日文（`README.ja.md`）版本，顶部可切换语言；贡献者表后置至文档末尾
+- 🐛 **旧版 WebKit 渐变兼容修复（ADR 0002）**：Tailwind v4 给 `bg-gradient-to-*` 编译出 `in oklab` 颜色空间插值语法（WebKit 16.4 起支持），旧版 WKWebView 解析失败静默丢弃整条 `background-image`，导致仪表盘「网关路由」LLMAPI 图标盒蓝色渐变丢失、白色图标不可见；在 `App.css` 以未分层 CSS 重定义渐变方向变量剥离 `in oklab`，全库 10+ 文件的渐变一次性修复（详见 `docs/adr/0002`）
+- 📝 **README 多语言化**：主文档顶部新增「30 秒看懂 LLMAPI」Mermaid 架构图与产品化 Hero；新增英文（`README.en.md`）与日文（`README.ja.md`）版本，顶部可切换语言；贡献者表后置至文档末尾
 - 📝 **MCP 网关规划文档**：新增 `docs/mcp-gateway-feasibility.md` 与 `docs/mcp-gateway-plan.md`
 - 🔧 **仓库整理**：`.gitignore` 补充本地临时产物忽略规则（根目录一次性工具项目、Playwright 产物、本地截图与笔记）
 - 🔧 **版本号统一升级至 0.4.2**（package.json / Cargo.toml / tauri.conf.json / Cargo.lock）
@@ -169,7 +169,7 @@
 
 ### Codex（PR #148，@huangkemingyyds）
 
-- ✨ **Codex client version 动态刷新**：Codex CLI 版本号不再写死（原 `0.156.1`），默认 `0.162.0`，每 6 小时从 npm registry 拉取最新版本并仅在更高时采用；支持 `WALIAPI_CODEX_CLIENT_VERSION` 环境变量覆盖；修复 ChatGPT 按 client_version 门控模型目录导致的模型缺失/过期问题
+- ✨ **Codex client version 动态刷新**：Codex CLI 版本号不再写死（原 `0.156.1`），默认 `0.162.0`，每 6 小时从 npm registry 拉取最新版本并仅在更高时采用；支持 `LLMAPI_CODEX_CLIENT_VERSION` 环境变量覆盖；修复 ChatGPT 按 client_version 门控模型目录导致的模型缺失/过期问题
 
 ### 前端（PR #144，@wuchubuzai2018）
 
@@ -408,8 +408,8 @@
 
 ### Codex 账号切换能力
 
-- ✨ **应用配置 Codex 切换账号**：应用配置页 Codex 卡片支持「切回原账号」操作，检测 `auth.json` 是否处于 API Key 模式（`auth_mode == "apikey"` 或 `OPENAI_API_KEY` 非空且无 ChatGPT 登录态），若卡在 API Key 模式则提示并提供「重置 auth.json 为 ChatGPT 登录模式」命令——备份原 `auth.json` 为 `auth.json.waliapi-backup`，重置为 `chatgpt` 模式后用户运行 `codex login` 重新授权
-- ✨ **配置恢复 absent 标记**：写入网关配置前检测原配置是否存在，若不存在则打 `.waliapi-absent` 标记文件，恢复时删除写入的配置而非尝试恢复不存在的备份，避免「恢复原配置」变成「恢复成网关配置」死循环
+- ✨ **应用配置 Codex 切换账号**：应用配置页 Codex 卡片支持「切回原账号」操作，检测 `auth.json` 是否处于 API Key 模式（`auth_mode == "apikey"` 或 `OPENAI_API_KEY` 非空且无 ChatGPT 登录态），若卡在 API Key 模式则提示并提供「重置 auth.json 为 ChatGPT 登录模式」命令——备份原 `auth.json` 为 `auth.json.llmapi-backup`，重置为 `chatgpt` 模式后用户运行 `codex login` 重新授权
+- ✨ **配置恢复 absent 标记**：写入网关配置前检测原配置是否存在，若不存在则打 `.llmapi-absent` 标记文件，恢复时删除写入的配置而非尝试恢复不存在的备份，避免「恢复原配置」变成「恢复成网关配置」死循环
 - 🔧 **Codex 配置状态文案优化**：Codex 卡片已配置状态显示「已切换到网关」，恢复按钮显示「切回原账号」并附 tooltip 说明 `auth.json` 不被改动
 
 ### 流式稳定性增强
@@ -428,7 +428,7 @@
 
 ### 仪表盘
 
-- ✨ **服务可用率纳入 Auth 账号**：仪表盘「服务可用率」统计口径由「活跃渠道 / 总渠道」扩展为「活跃上游 / 全部上游」——上游包含 API 渠道（`status = 1`）与 Auth 账号（未禁用且凭证有效）两类，仅接入 Auth 账号时可用率不再虚低；「活跃渠道」卡片升级为「活跃上游」，主值显示合计，副文案拆分展示渠道与账号明细；Tauri 桌面端与 waliapi-web 管理端共用同一统计 DTO，同步生效
+- ✨ **服务可用率纳入 Auth 账号**：仪表盘「服务可用率」统计口径由「活跃渠道 / 总渠道」扩展为「活跃上游 / 全部上游」——上游包含 API 渠道（`status = 1`）与 Auth 账号（未禁用且凭证有效）两类，仅接入 Auth 账号时可用率不再虚低；「活跃渠道」卡片升级为「活跃上游」，主值显示合计，副文案拆分展示渠道与账号明细；Tauri 桌面端与 llmapi-web 管理端共用同一统计 DTO，同步生效
 
 ### 修复
 
@@ -459,7 +459,7 @@
 
 - 🐛 **Responses API 流式内容累积修复**：Anthropic 事件分支的无条件 `continue` 导致 Responses 流式事件累积代码不可达，流式 Responses 请求的响应内容从未被记录；重构为 Anthropic / Responses 统一 match 分发，并补上 `response.function_call_arguments.delta` 工具调用参数累积
 - 🐛 **pdfium macOS 打包路径修复**：`bundle.resources` 的 glob 前缀使 pdfium 被打入 `Contents/Resources/resources/pdfium/`，运行时仅搜索 `Contents/Resources/pdfium/` 导致 `OCR_RENDER_FAILED`，补上该落点，不改打包与签名（PR #56）
-- 🐛 **Wiki Unicode 文本进程崩溃修复**：`ingest_wiki_source` / `search_wiki` 在 Unicode 文本上按字节下标切片触发 `core::str::slice_error_fail` panic，release `panic=abort` 配置下导致整个 WaLiAPI 进程退出；新增 `utils/text.rs` 字符边界安全切片工具，覆盖 wiki ingest / repository / security scanner 路径（PR #58）
+- 🐛 **Wiki Unicode 文本进程崩溃修复**：`ingest_wiki_source` / `search_wiki` 在 Unicode 文本上按字节下标切片触发 `core::str::slice_error_fail` panic，release `panic=abort` 配置下导致整个 LLMAPI 进程退出；新增 `utils/text.rs` 字符边界安全切片工具，覆盖 wiki ingest / repository / security scanner 路径（PR #58）
 
 ### 其他
 
@@ -516,9 +516,9 @@
 
 ### Web 管理面板（Docker / headless 部署）
 
-- ✨ **Linux headless 服务器部署**：新增 `waliapi-web` 二进制（无桌面窗口），支持 Docker 和 systemd 两种部署方式，适合放在 Linux 服务器上长期运行
+- ✨ **Linux headless 服务器部署**：新增 `llmapi-web` 二进制（无桌面窗口），支持 Docker 和 systemd 两种部署方式，适合放在 Linux 服务器上长期运行
 - ✨ **Web 管理面板**：浏览器访问完整管理界面，与桌面版业务能力一致——仪表盘、渠道管理、密钥管理、日志审计、安全规则、知识库、Wiki、MCP、导入导出、应用配置等
-- ✨ **多阶段 Docker 构建**：Node/pnpm 编译前端 → Rust 编译 `waliapi-server` → 运行时使用非 root 用户，SQLite 数据持久化到 `/data`
+- ✨ **多阶段 Docker 构建**：Node/pnpm 编译前端 → Rust 编译 `llmapi-server` → 运行时使用非 root 用户，SQLite 数据持久化到 `/data`
 - ✨ **GitHub Actions 发布**：推送 `web-v*` 标签自动创建 Release、上传二进制包、发布 Docker 镜像到 GHCR
 - ✨ **systemd 部署支持**：提供 systemd unit 文件和环境变量配置示例，适合不用 Docker 的场景
 - ✨ **Web 管理面板用户设置**：支持修改管理员用户名和密码
@@ -529,7 +529,7 @@
 
 - 🐛 **`api.ts` 绕过 runtime 适配层**：`api.ts` 直接用 `@tauri-apps/api/core` 的 `invoke`，浏览器环境无 Tauri IPC 全部失败，改为统一走 `runtime.ts` 适配层
 - 🐛 **`runtime.ts` 请求路径和格式不匹配后端**：修正 fetch 路径（`/api/admin/invoke` → `/admin/api/invoke`）、body 字段名（`command` → `cmd`）、响应解析逻辑、补齐 CSRF 头（`X-Requested-With`）、SSE 路径同步修正
-- 🐛 **`default-run` 缺失导致 `cargo run` 报错**：`Cargo.toml` 有两个 binary（`waliapi` + `waliapi-web`），未设 `default-run`，补上 `default-run = "waliapi"`
+- 🐛 **`default-run` 缺失导致 `cargo run` 报错**：`Cargo.toml` 有两个 binary（`llmapi` + `llmapi-web`），未设 `default-run`，补上 `default-run = "llmapi"`
 
 ### 流式请求超时修复（502 问题）
 
@@ -556,7 +556,7 @@
 ### 其他
 
 - 版本号统一升级至 0.2.2（package.json / Cargo.toml / tauri.conf.json）
-- Cargo.toml 添加 `default-run = "waliapi"`
+- Cargo.toml 添加 `default-run = "llmapi"`
 
 ---
 

@@ -1,15 +1,15 @@
-# WaLiAPI Wiki 模块完整架构设计
+# LLMAPI Wiki 模块完整架构设计
 
-> 目标：在 WaLiAPI【服务】Tab 中，与现有【知识库】并排新增【Wiki】模块，集成 LLM Wiki 的完整能力，并对外暴露给 MCP 和 Skills 使用。
+> 目标：在 LLMAPI【服务】Tab 中，与现有【知识库】并排新增【Wiki】模块，集成 LLM Wiki 的完整能力，并对外暴露给 MCP 和 Skills 使用。
 
 ---
 
 ## 一、现有架构分析
 
-### 1.1 WaLiAPI 当前架构
+### 1.1 LLMAPI 当前架构
 
 ```
-WaLiAPI/
+LLMAPI/
 ├── src/                          # React 前端
 │   ├── App.tsx                   # 路由：/services → KnowledgeBasePage
 │   ├── pages/
@@ -68,7 +68,7 @@ WaLiAPI/
 
 ### 2.1 核心设计原则
 
-1. **复用 WaLiAPI 基础设施**：Channel proxy 做模型调用、SQLite 做持久化、Axum 做 HTTP、ServiceRegistry 做注册
+1. **复用 LLMAPI 基础设施**：Channel proxy 做模型调用、SQLite 做持久化、Axum 做 HTTP、ServiceRegistry 做注册
 2. **与现有知识库互补不替代**：KB = 向量检索 + RAG（片段级），Wiki = LLM 增量构建（页面级 + 图谱级）
 3. **统一 MCP 入口**：Wiki 工具挂载到现有 MCP Server，Agent/Skills 一个端点访问全部
 4. **项目隔离**：每个 Wiki 项目对应一个独立目录（raw/ + wiki/ + schema），元数据存 SQLite
@@ -110,7 +110,7 @@ WaLiAPI/
 │  │  └──────────┴───────────┴──────────┴─────────────────┘  │    │
 │  │                                                           │    │
 │  │  共享：Channel Proxy (模型调用) · SQLite (元数据)         │    │
-│  │  文件系统：~/Library/Application Support/WaLiAPI/wiki/    │    │
+│  │  文件系统：~/Library/Application Support/LLMAPI/wiki/    │    │
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                  │
 │  ┌──────────────────────────────────────────────────────────┐    │
@@ -123,7 +123,7 @@ WaLiAPI/
 ### 2.3 文件系统布局
 
 ```
-~/Library/Application Support/WaLiAPI/wiki/
+~/Library/Application Support/LLMAPI/wiki/
 ├── projects/
 │   ├── {project_id}/                    # 一个 Wiki 项目
 │   │   ├── raw/
@@ -571,7 +571,7 @@ LLM 读 index.md → 定位相关页面路径
 
 ### 3.6 Chat Agent 设计
 
-参考 llm_wiki 的 `agent/` 模块，但复用 WaLiAPI 的 Channel proxy：
+参考 llm_wiki 的 `agent/` 模块，但复用 LLMAPI 的 Channel proxy：
 
 ```rust
 // services/wiki/chat_agent.rs
@@ -590,7 +590,7 @@ pub enum WikiAgentTool {
 
 /// Agent 运行时
 pub struct WikiAgentRuntime {
-    channel_proxy: Arc<ChannelProxy>,  // 复用 WaLiAPI 现有 Channel
+    channel_proxy: Arc<ChannelProxy>,  // 复用 LLMAPI 现有 Channel
     pool: SqlitePool,
     project_id: String,
     session: AgentSession,
@@ -711,11 +711,11 @@ WikiSection (组件)
 
 ### 6.1 Wiki Skill 包
 
-发布 `waliapi-wiki-skills` npm 包，一行命令接入 Agent：
+发布 `llmapi-wiki-skills` npm 包，一行命令接入 Agent：
 
 ```json
 {
-  "name": "waliapi-wiki",
+  "name": "llmapi-wiki",
   "version": "1.0.0",
   "mcpEndpoint": "http://127.0.0.1:8777/mcp",
   "tools": [
@@ -730,7 +730,7 @@ WikiSection (组件)
 
 ```bash
 # Claude Code 接入
-npx skills add https://github.com/fuzhengwei/waliapi-wiki-skills
+curl -fL https://api.github.com/repositories/1316634890/zipball -o llmapi-skills.zip
 
 # Cursor / Windsurf 接入
 # MCP 配置指向 http://127.0.0.1:8777/mcp
@@ -800,7 +800,7 @@ Agent 使用后在对话中可以直接调用：
 
 ```
 ┌──────────────────────────────────────────────┐
-│              WaLiAPI 服务层                   │
+│              LLMAPI 服务层                   │
 │                                              │
 │  ┌──────────┐    ┌──────────┐    ┌────────┐ │
 │  │ 知识库   │    │   Wiki   │    │  MCP   │ │
@@ -842,15 +842,15 @@ Agent 使用后在对话中可以直接调用：
 
 ### 9.2 模型路由
 
-复用 WaLiAPI Channel proxy，支持独立配置：
+复用 LLMAPI Channel proxy，支持独立配置：
 - `ingest_channel_id` + `ingest_model`：摄入时用强模型（如 Claude Sonnet）
 - `chat_channel_id` + `chat_model`：查询时用快模型（如 GPT-4o-mini）
-- 未配置时 fallback 到 WaLiAPI 默认路由
+- 未配置时 fallback 到 LLMAPI 默认路由
 
 ### 9.3 与 llm_wiki 参考项目的关系
 
-- **参考但不依赖**：llm_wiki 是独立桌面应用（tiny_http + Tauri），我们提取其方法论和 Prompt 设计，用 WaLiAPI 的技术栈重新实现
-- **不引入 llm_wiki 的依赖**：不引入 tiny_http、pdfium.js 等，复用 WaLiAPI 现有的 axum + pdf-extract + Channel proxy
+- **参考但不依赖**：llm_wiki 是独立桌面应用（tiny_http + Tauri），我们提取其方法论和 Prompt 设计，用 LLMAPI 的技术栈重新实现
+- **不引入 llm_wiki 的依赖**：不引入 tiny_http、pdfium.js 等，复用 LLMAPI 现有的 axum + pdf-extract + Channel proxy
 - **MCP 协议兼容**：Wiki 工具命名参考 llm_wiki 的 MCP Server（`wiki_files`, `wiki_read_file`, `wiki_search` 等），保持 Agent 侧迁移成本低
 
 ---

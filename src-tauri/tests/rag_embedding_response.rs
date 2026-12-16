@@ -1,8 +1,6 @@
 //! 使用真实 HTTP 响应验证向量与输入文本的对应关系和异常响应保护。
 use axum::{routing::post, Json, Router};
-use serde_json::{json, Value};
-use std::sync::{Arc, Mutex};
-use waliapi_lib::{
+use llmapi_lib::{
     db::repository::Repository,
     server::event_bridge::EventSink,
     services::knowledge::{
@@ -12,6 +10,8 @@ use waliapi_lib::{
     },
     settings_store::SettingsStore,
 };
+use serde_json::{json, Value};
+use std::sync::{Arc, Mutex};
 
 async fn model(response: Value) -> (Repository, Arc<Mutex<Value>>, tokio::task::JoinHandle<()>) {
     let pool = sqlx::sqlite::SqlitePoolOptions::new()

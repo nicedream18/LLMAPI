@@ -9,7 +9,7 @@
 //!     clear_stats=false 只删日志不动统计;true 同步减少;dry_run 只预览;
 //!   * Task 5:回填幂等 —— 表空时从 request_logs 聚合,重复执行不重写。
 
-use waliapi_lib::{
+use llmapi_lib::{
     commands::log::DeleteLogsInput,
     db::{models, repository::Repository},
 };
@@ -182,7 +182,7 @@ async fn create_log_accumulates_usage_stats() {
     repo.record_channel_probe(
         "c1",
         "chan",
-        waliapi_lib::health_probe::ProbeOutcome {
+        llmapi_lib::health_probe::ProbeOutcome {
             ok: true,
             latency_ms: 3,
         },
@@ -640,7 +640,7 @@ async fn service_availability_excludes_disabled_upstreams() {
 /// 不动请求/成功/token;clear_stats 只删统计不动日志。
 #[tokio::test]
 async fn cleanup_channel_combines_logs_stats_and_fail_reset() {
-    use waliapi_lib::commands::log::CleanupChannelInput;
+    use llmapi_lib::commands::log::CleanupChannelInput;
 
     let pool = fresh_db().await;
     let repo = Repository::new(pool.clone());
@@ -800,7 +800,7 @@ async fn cleanup_channel_combines_logs_stats_and_fail_reset() {
 /// 这保证清理个别渠道不会"抹掉"其他渠道的真实失败。
 #[tokio::test]
 async fn model_success_rate_reflects_remaining_channels_after_partial_reset() {
-    use waliapi_lib::commands::log::CleanupChannelInput;
+    use llmapi_lib::commands::log::CleanupChannelInput;
 
     let pool = fresh_db().await;
     let repo = Repository::new(pool.clone());

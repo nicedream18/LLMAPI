@@ -94,7 +94,7 @@ fn no_compatibility_jargon_in_any_preset() {
 
 - [ ] **Step 2: 运行测试确认失败**
 
-Run: `cargo test -p waliapi channel_presets`
+Run: `cargo test -p llmapi channel_presets`
 Expected: 新断言 FAIL（当前值为 "Moonshot AI"、"字节豆包（Coding Plan）"、"火山方舟豆包 OpenAI 兼容面（Ark v3）。" 等）；`anthropic_icon_and_endpoints_matched_spec` 因 `native_endpoints` 含 CountTokens、icon_key="anthropic" FAIL。
 
 - [ ] **Step 3: 改模板数据**
@@ -127,12 +127,12 @@ anthropic_presets DoubaoCodingPlan（561-580 行）：`"字节豆包（Coding Pl
 
 - [ ] **Step 4: 运行测试确认通过**
 
-Run: `cargo test -p waliapi channel_presets`
+Run: `cargo test -p llmapi channel_presets`
 Expected: 全部 PASS（含新增 4 个测试与既有 `url_fixtures_match_spec_table` / `per_protocol_membership_matches_spec` / `non_custom_presets_have_full_fields`，这些不涉及改名/端点断言，应不受影响）。
 
 - [ ] **Step 5: fmt + clippy**
 
-Run: `cargo fmt -p waliapi -- --check && cargo clippy -p waliapi --tests`
+Run: `cargo fmt -p llmapi -- --check && cargo clippy -p llmapi --tests`
 Expected: 无格式化 diff；clippy 无新增 warning。
 
 - [ ] **Step 6: Commit**
@@ -549,7 +549,7 @@ git commit -m "feat(T08): provider dropdown + silent switch + free endpoint togg
 
 - [ ] **Step 1: Rust 全量**
 
-Run: `cargo test -p waliapi && cargo clippy -p waliapi --all-targets && cargo fmt -p waliapi -- --check`
+Run: `cargo test -p llmapi && cargo clippy -p llmapi --all-targets && cargo fmt -p llmapi -- --check`
 Expected: 全绿，无 warning，无 fmt diff。
 
 - [ ] **Step 2: 前端构建**
