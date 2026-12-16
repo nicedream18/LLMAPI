@@ -6,7 +6,7 @@
 
 For Antigravity login, set `LLMAPI_ANTIGRAVITY_CLIENT_ID` before launch and `LLMAPI_ANTIGRAVITY_CLIENT_SECRET` if required by your client.
 
-Based on [xiaofuge’s upstream project](https://api.github.com/repositories/1304471702) v0.4.5 under the MIT license.
+Based on xiaofuge’s upstream project under the MIT license.
 
 ### Local-First LLM API Gateway · Multi-Protocol · Knowledge Base RAG · MCP Tools
 
