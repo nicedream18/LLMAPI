@@ -5,8 +5,8 @@
 | 内容 | 数量 | 在本仓库中如何查找 |
 |---|---:|---|
 | 不同提交 | 797 | [原始与归档哈希对照](commits.tsv)，含 145 个合并提交 |
-| 上游主线 | 721 | [upstream/main](https://github.com/nicedream18/LLMAPI/tree/upstream/main)，已作为第二父历史接入，保留 LLMAPI 工作树 |
-| 分支 | 62 | 分支前缀 `upstream/`，包含上游主线 |
+| 上游主线 | 721 | [upstream-branches/main](https://github.com/nicedream18/LLMAPI/tree/upstream-branches/main)，已作为第二父历史接入，保留 LLMAPI 工作树 |
+| 分支（归档标签） | 62 | 标签前缀 `upstream-branches/`，包含上游主线 |
 | 标签 | 82 | 标签前缀 `upstream/`，与本项目发布标签分离 |
 | PR 引用 | 117 | 标签 `upstream-pr/<编号>/head` 共 115 个，另有两个 GitHub 临时合并快照 `/merge` |
 | 议题和评审 | 56 个 Issue、115 个 PR | [原始讨论与归档提交](reviews.md)，其中 92 个 PR 在上游已合并 |
@@ -23,11 +23,11 @@
 
 ## 查阅方式
 
-在完整克隆中运行下列命令。第一条日志只看本仓库主线，第二条显示归档的上游分支历史。需要对照评审时，最后一条可查看上游 PR 122 的源提交。
+在完整克隆中运行下列命令。第一条日志只看本仓库主线，第二条显示归档的上游分支标签历史。需要对照评审时，最后一条可查看上游 PR 122 的源提交。
 
 ```bash
 git fetch origin --tags
 git log --first-parent --oneline origin/main
-git log --graph --oneline origin/upstream/main
+git log --graph --oneline refs/tags/upstream-branches/main
 git show --stat refs/tags/upstream-pr/122/head
 ```
