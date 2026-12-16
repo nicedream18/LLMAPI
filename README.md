@@ -24,6 +24,8 @@
 
 </div>
 
+[上游历史与贡献归属](docs/upstream/README.md) · [议题与 PR 索引](docs/upstream/reviews.md) · [上游发行记录](docs/upstream/releases.md)
+
 ### Git 变更与质量门禁
 
 [![主分支检查](https://github.com/nicedream18/LLMAPI/actions/workflows/gates.yml/badge.svg?branch=main)](https://github.com/nicedream18/LLMAPI/actions/workflows/gates.yml)
