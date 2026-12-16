@@ -6,7 +6,7 @@
 
 如需使用 Antigravity 登录，请在启动前设置环境变量 `LLMAPI_ANTIGRAVITY_CLIENT_ID`。若客户端要求密钥，请同时设置 `LLMAPI_ANTIGRAVITY_CLIENT_SECRET`。请勿提交凭据。
 
-本项目基于 [xiaofuge 的上游项目](https://api.github.com/repositories/1304471702) v0.4.5，遵循 MIT 许可证。
+本项目基于 xiaofuge 的上游项目，遵循 MIT 许可证。
 
 ### 本地 LLM API 网关 · 多协议接入 · 知识库 RAG · MCP 工具服务
 
