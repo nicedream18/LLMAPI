@@ -32,7 +32,8 @@ impl ToolCounters {
             .fetch_add(duration_ms, Ordering::Relaxed);
         self.last_duration_ms.store(duration_ms, Ordering::Relaxed);
         self.last_is_error.store(is_error, Ordering::Relaxed);
-        self.last_called_at_ms.store(called_at_ms, Ordering::Relaxed);
+        self.last_called_at_ms
+            .store(called_at_ms, Ordering::Relaxed);
         self.calls.fetch_add(1, Ordering::Relaxed);
     }
 
