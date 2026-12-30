@@ -75,6 +75,7 @@ jobs:
             bounds_distinct_tool_cardinality \
             handles_blank_tool_name \
             aggregates_concurrent_calls \
+            keeps_latest_completion_when_older_call_records_late \
             classifies_mcp_tool_responses; do
             grep -F "::$test ... ok" "$RUNNER_TEMP/tests.log"
           done

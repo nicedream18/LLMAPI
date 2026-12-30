@@ -135,6 +135,7 @@ fn is_tool_response_error(response: &McpResponse) -> bool {
 }
 
 fn record_tool_response(name: &str, started_at: Instant, response: McpResponse) -> McpResponse {
+    let call = metrics::CompletedCall::from_start(started_at, is_tool_response_error(&response));
     // Routing misses stay in the overflow bucket so they cannot claim slots for real tools.
     let unknown = response.error.as_ref().is_some_and(|error| {
         error.code == -32601
@@ -153,11 +154,7 @@ fn record_tool_response(name: &str, started_at: Instant, response: McpResponse) 
     } else {
         name
     };
-    metrics::record_call(
-        metric_name,
-        started_at.elapsed().as_millis() as u64,
-        is_tool_response_error(&response),
-    );
+    metrics::record_completed_call(metric_name, call);
     response
 }
 

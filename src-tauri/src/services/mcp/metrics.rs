@@ -1,8 +1,8 @@
 use serde::Serialize;
 use std::collections::BTreeMap;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, OnceLock, RwLock};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const MAX_TRACKED_TOOLS: usize = 128;
 // Bound the stored bytes as well as the number of client-supplied names.
@@ -10,30 +10,56 @@ const MAX_TOOL_NAME_BYTES: usize = 1024;
 const UNKNOWN_TOOL: &str = "__unknown__";
 pub(super) const OTHER_TOOL: &str = "__other__";
 
+#[derive(Clone, Copy)]
+pub(super) struct CompletedCall {
+    completed_at: Instant,
+    called_at_ms: u64,
+    duration_ms: u64,
+    is_error: bool,
+}
+
+impl CompletedCall {
+    fn new(completed_at: Instant, duration_ms: u64, is_error: bool) -> Self {
+        let called_at_ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |elapsed| elapsed.as_millis() as u64);
+        Self {
+            completed_at,
+            called_at_ms,
+            duration_ms,
+            is_error,
+        }
+    }
+
+    pub(super) fn from_start(started_at: Instant, is_error: bool) -> Self {
+        let completed_at = Instant::now();
+        let duration_ms = completed_at.duration_since(started_at).as_millis() as u64;
+        Self::new(completed_at, duration_ms, is_error)
+    }
+}
+
 #[derive(Default)]
 struct ToolCounters {
     calls: AtomicU64,
     errors: AtomicU64,
     total_duration_ms: AtomicU64,
-    last_duration_ms: AtomicU64,
-    last_is_error: AtomicBool,
-    last_called_at_ms: AtomicU64,
+    last_call: Mutex<Option<CompletedCall>>,
 }
 
 impl ToolCounters {
-    fn record(&self, duration_ms: u64, is_error: bool) {
-        let called_at_ms = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |elapsed| elapsed.as_millis() as u64);
-        if is_error {
+    fn record(&self, call: CompletedCall) {
+        {
+            let mut last_call = self.last_call.lock().unwrap_or_else(|err| err.into_inner());
+            // A delayed writer may publish after a call that completed later.
+            if last_call.is_none_or(|previous| previous.completed_at <= call.completed_at) {
+                *last_call = Some(call);
+            }
+        }
+        if call.is_error {
             self.errors.fetch_add(1, Ordering::Relaxed);
         }
         self.total_duration_ms
-            .fetch_add(duration_ms, Ordering::Relaxed);
-        self.last_duration_ms.store(duration_ms, Ordering::Relaxed);
-        self.last_is_error.store(is_error, Ordering::Relaxed);
-        self.last_called_at_ms
-            .store(called_at_ms, Ordering::Relaxed);
+            .fetch_add(call.duration_ms, Ordering::Relaxed);
         self.calls.fetch_add(1, Ordering::Relaxed);
     }
 
@@ -42,6 +68,7 @@ impl ToolCounters {
         if calls == 0 {
             return None;
         }
+        let last_call = (*self.last_call.lock().unwrap_or_else(|err| err.into_inner()))?;
         let total_duration_ms = self.total_duration_ms.load(Ordering::Relaxed);
         Some(ToolMetricSnapshot {
             tool_name: tool_name.to_owned(),
@@ -49,14 +76,14 @@ impl ToolCounters {
             errors: self.errors.load(Ordering::Relaxed),
             total_duration_ms,
             avg_duration_ms: total_duration_ms / calls,
-            last_duration_ms: self.last_duration_ms.load(Ordering::Relaxed),
-            last_is_error: self.last_is_error.load(Ordering::Relaxed),
-            last_called_at_ms: self.last_called_at_ms.load(Ordering::Relaxed),
+            last_duration_ms: last_call.duration_ms,
+            last_is_error: last_call.is_error,
+            last_called_at_ms: last_call.called_at_ms,
         })
     }
 }
 
-/// An observational snapshot. Its fields may reflect overlapping calls during concurrent writes.
+/// The last-call fields describe one completion. Aggregate counters are sampled independently.
 #[derive(Debug, Serialize)]
 pub struct ToolMetricSnapshot {
     pub tool_name: String,
@@ -116,7 +143,12 @@ impl McpMetrics {
     }
 
     fn record_call(&self, tool_name: &str, duration_ms: u64, is_error: bool) {
-        self.counters_for(tool_name).record(duration_ms, is_error);
+        let call = CompletedCall::new(Instant::now(), duration_ms, is_error);
+        self.record_completed_call(tool_name, call);
+    }
+
+    fn record_completed_call(&self, tool_name: &str, call: CompletedCall) {
+        self.counters_for(tool_name).record(call);
     }
 
     fn snapshot(&self) -> Vec<ToolMetricSnapshot> {
@@ -137,6 +169,10 @@ fn registry() -> &'static McpMetrics {
 
 pub fn record_call(tool_name: &str, duration_ms: u64, is_error: bool) {
     registry().record_call(tool_name, duration_ms, is_error);
+}
+
+pub(super) fn record_completed_call(tool_name: &str, call: CompletedCall) {
+    registry().record_completed_call(tool_name, call);
 }
 
 pub fn snapshot() -> Vec<ToolMetricSnapshot> {
@@ -198,6 +234,42 @@ mod tests {
         assert_eq!(snapshot[0].tool_name, UNKNOWN_TOOL);
         assert_eq!(snapshot[0].calls, 2);
         assert_eq!(snapshot[0].errors, 1);
+    }
+
+    #[test]
+    fn keeps_latest_completion_when_older_call_records_late() {
+        let metrics = McpMetrics::with_limit(1);
+        let older = CompletedCall {
+            completed_at: Instant::now(),
+            called_at_ms: 1000,
+            duration_ms: 10,
+            is_error: false,
+        };
+        let newer = CompletedCall {
+            completed_at: older.completed_at + std::time::Duration::from_millis(1),
+            called_at_ms: 1001,
+            duration_ms: 90,
+            is_error: true,
+        };
+        let (published, wait_for_newer) = std::sync::mpsc::channel();
+        std::thread::scope(|scope| {
+            let metrics = &metrics;
+            scope.spawn(move || {
+                wait_for_newer.recv().unwrap();
+                metrics.record_completed_call("shared", older);
+            });
+            metrics.record_completed_call("shared", newer);
+            published.send(()).unwrap();
+        });
+
+        let snapshot = metrics.snapshot();
+        let row = &snapshot[0];
+        assert_eq!(row.calls, 2);
+        assert_eq!(row.errors, 1);
+        assert_eq!(row.total_duration_ms, 100);
+        assert_eq!(row.last_duration_ms, 90);
+        assert!(row.last_is_error);
+        assert_eq!(row.last_called_at_ms, 1001);
     }
 
     #[test]
