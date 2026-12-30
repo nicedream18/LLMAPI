@@ -66,9 +66,16 @@ jobs:
         run: |
           cargo test --locked --lib -- core:: stream_failover \
             security_quota_exceeded_zero_upstream stream_commit_barrier_zero_second_upstream_calls \
-            routing_g1_timeout_then_g2_success | tee "$RUNNER_TEMP/tests.log"
+            routing_g1_timeout_then_g2_success services::mcp::metrics \
+            classifies_mcp_tool_responses | tee "$RUNNER_TEMP/tests.log"
           for test in invalid_first_frame_allows_swap_without_commit commit_barrier_blocks_swap_after_commit \
             stream_failover_commit_barrier security_quota_exceeded_zero_upstream \
-            stream_commit_barrier_zero_second_upstream_calls routing_g1_timeout_then_g2_success; do
+            stream_commit_barrier_zero_second_upstream_calls routing_g1_timeout_then_g2_success \
+            records_calls_errors_and_duration \
+            bounds_distinct_tool_cardinality \
+            handles_blank_tool_name \
+            aggregates_concurrent_calls \
+            keeps_latest_completion_when_older_call_records_late \
+            classifies_mcp_tool_responses; do
             grep -F "::$test ... ok" "$RUNNER_TEMP/tests.log"
           done
