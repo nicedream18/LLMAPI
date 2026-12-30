@@ -1,4 +1,5 @@
 pub mod handlers;
+pub mod metrics;
 
 use super::{Service, ServiceStatus};
 use crate::server::router::SharedState;
@@ -77,6 +78,7 @@ impl Service for McpService {
             stats: serde_json::json!({
                 "available_knowledge_bases": kb_count,
                 "tools": tools,
+                "tool_metrics": metrics::snapshot(),
             }),
         }
     }

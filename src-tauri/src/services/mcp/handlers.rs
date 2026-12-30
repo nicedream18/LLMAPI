@@ -1,3 +1,4 @@
+use super::metrics;
 use crate::db::repository::Repository;
 use crate::server::knowledge_access::{self, KnowledgeAccess};
 use crate::server::router::SharedState;
@@ -16,6 +17,7 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::time::Instant;
 use tokio::sync::{mpsc, RwLock};
 
 /// MCP server instructions — agent 首次连接时注入 system prompt
@@ -120,6 +122,43 @@ impl McpResponse {
     pub fn to_json_string(&self) -> String {
         serde_json::to_string(self).unwrap_or_default()
     }
+}
+
+fn is_tool_response_error(response: &McpResponse) -> bool {
+    response.error.is_some()
+        || response
+            .result
+            .as_ref()
+            .and_then(|result| result.get("isError"))
+            .and_then(serde_json::Value::as_bool)
+            == Some(true)
+}
+
+fn record_tool_response(name: &str, started_at: Instant, response: McpResponse) -> McpResponse {
+    // Routing misses stay in the overflow bucket so they cannot claim slots for real tools.
+    let unknown = response.error.as_ref().is_some_and(|error| {
+        error.code == -32601
+            || error.message.starts_with("Unknown tool: ")
+            || (name.starts_with("software__")
+                && [
+                    "非法软件工具名: ",
+                    "软件实例不存在: ",
+                    "工具不存在或未登记: ",
+                ]
+                .iter()
+                .any(|prefix| error.message.starts_with(*prefix)))
+    });
+    let metric_name = if unknown && !name.trim().is_empty() {
+        metrics::OTHER_TOOL
+    } else {
+        name
+    };
+    metrics::record_call(
+        metric_name,
+        started_at.elapsed().as_millis() as u64,
+        is_tool_response_error(&response),
+    );
+    response
 }
 
 // ── MCP tool definitions ──────────────────────────────────────────
@@ -675,10 +714,12 @@ async fn dispatch_scoped(
             McpResponse::success(req.id.clone(), serde_json::json!({"tools": tools}))
         }
         "tools/call" => {
+            let started_at = Instant::now();
             let name = req.params["name"].as_str().unwrap_or("");
+            let finish = |response| record_tool_response(name, started_at, response);
             // 软件对接：API Key 默认可操作（实例工具 + 管理工具），与全量模式同一路径
             if name.starts_with("software__") {
-                return match crate::services::software::mcp_bridge::call_tool(
+                let response = match crate::services::software::mcp_bridge::call_tool(
                     &shared.state,
                     name,
                     &req.params["arguments"],
@@ -688,9 +729,10 @@ async fn dispatch_scoped(
                     Ok(v) => McpResponse::success(req.id.clone(), v),
                     Err(e) => McpResponse::error(req.id.clone(), -32603, e),
                 };
+                return finish(response);
             }
             if crate::services::software::mcp_mgmt::TOOL_NAMES.contains(&name) {
-                return match crate::services::software::mcp_mgmt::try_handle(
+                let response = match crate::services::software::mcp_mgmt::try_handle(
                     &shared.state,
                     name,
                     &req.params["arguments"],
@@ -701,17 +743,19 @@ async fn dispatch_scoped(
                     Some(Err(e)) => McpResponse::error(req.id.clone(), -32603, e),
                     None => McpResponse::error(req.id.clone(), -32601, "Unknown tool".into()),
                 };
+                return finish(response);
             }
             if !QUERY_TOOLS.contains(&name) && !WIKI_QUERY_TOOLS.contains(&name) {
-                return McpResponse::error(
+                return finish(McpResponse::error(
                     req.id.clone(),
                     -32601,
                     "Tool is not available to this API key".into(),
-                );
+                ));
             }
-            match scoped_tool_call(shared, access, name, &req.params["arguments"], host).await {
+            let args = &req.params["arguments"];
+            let result = scoped_tool_call(shared, access, name, args, host).await;
+            let response = match result {
                 Ok(value) => {
-                    let args = &req.params["arguments"];
                     // 旧搜索首文本仍是数组；局部成功的元数据单独追加，保留既有解析入口。
                     let legacy_partial = name == "search_knowledge_base"
                         && value.get("degradation_reason").is_some()
@@ -755,7 +799,8 @@ async fn dispatch_scoped(
                         serde_json::json!({"content":content, "isError":true}),
                     )
                 }
-            }
+            };
+            finish(response)
         }
         "ping" | "notifications/initialized" => {
             McpResponse::success(req.id.clone(), serde_json::json!({}))
@@ -941,6 +986,7 @@ async fn dispatch_jsonrpc_async(
             McpResponse::success(req.id.clone(), serde_json::json!({ "tools": tools }))
         }
         "tools/call" => {
+            let started_at = Instant::now();
             let tool_name = req
                 .params
                 .get("name")
@@ -953,10 +999,12 @@ async fn dispatch_jsonrpc_async(
                 .cloned()
                 .unwrap_or(serde_json::Value::Object(Default::default()));
 
-            match handle_tool_call(shared, tool_name, &args, host, None, None).await {
+            let result = handle_tool_call(shared, tool_name, &args, host, None, None).await;
+            let response = match result {
                 Ok(result) => McpResponse::success(req.id.clone(), result),
                 Err(e) => McpResponse::error(req.id.clone(), -32603, e),
-            }
+            };
+            record_tool_response(tool_name, started_at, response)
         }
         "ping" => McpResponse::success(req.id.clone(), serde_json::json!({})),
         _ => McpResponse::error(
@@ -2710,5 +2758,23 @@ async fn handle_tool_call(
         }
 
         _ => Err(format!("Unknown tool: {}", tool_name)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classifies_mcp_tool_responses() {
+        let rpc_error = McpResponse::error(None, -32603, "failed".into());
+        let tool_error = McpResponse::success(None, serde_json::json!({"isError": true}));
+        let success = McpResponse::success(None, serde_json::json!({"isError": false}));
+        let ordinary_result = McpResponse::success(None, serde_json::json!({"content": []}));
+
+        assert!(is_tool_response_error(&rpc_error));
+        assert!(is_tool_response_error(&tool_error));
+        assert!(!is_tool_response_error(&success));
+        assert!(!is_tool_response_error(&ordinary_result));
     }
 }
